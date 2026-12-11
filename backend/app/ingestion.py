@@ -31,7 +31,7 @@ def split_text(
     if len(text) <= chunk_size:
         return [text]
     if not separators:  # no natural boundary left, so hard cut
-        step = chunk_size - overlap
+        step = max(1, chunk_size - overlap)
         return [text[i : i + chunk_size] for i in range(0, len(text), step)]
 
     sep, rest = separators[0], separators[1:]
@@ -44,7 +44,7 @@ def split_text(
         elif part.strip():
             pieces.append(part)
 
-    # 2. Greedily merge pieces back up to chunk_size, carrying overlap forward
+    # 2. Greedily merge pieces back up to chunk_size, carrying overlap forward safely
     chunks: list[str] = []
     current = ""
     for piece in pieces:
@@ -52,9 +52,15 @@ def split_text(
         if len(candidate) <= chunk_size:
             current = candidate
         else:
-            chunks.append(current)
+            if current:
+                chunks.append(current)
             tail = current[-overlap:] if overlap else ""
-            current = f"{tail}{sep}{piece}" if tail else piece
+            prefixed = f"{tail}{sep}{piece}" if tail else piece
+            # If prepending overlap pushed the chunk over chunk_size, trim tail so it fits
+            if len(prefixed) > chunk_size and tail:
+                keep = max(0, chunk_size - len(sep) - len(piece))
+                prefixed = f"{tail[-keep:]}{sep}{piece}" if keep > 0 else piece
+            current = prefixed
     if current:
         chunks.append(current)
     return chunks

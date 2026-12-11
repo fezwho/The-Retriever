@@ -4,6 +4,8 @@ from app import vectorstore
 from app.config import settings
 from app.embeddings import embed
 
+from app import llm
+
 from app import retrieval
 from app.config import settings
 
@@ -32,3 +34,9 @@ def build_messages(question: str, sources: list[dict]) -> list[dict]:
         {"role": "system", "content": SYSTEM_PROMPT},
         {"role": "user", "content": f"Context:\n{context}\n\nQuestion: {question}"},
     ]
+
+async def answer(question: str) -> tuple[str, list[dict]]:
+    sources = await retrieve(question)
+    if not sources:
+        return NOT_FOUND, sources
+    return await llm.chat(build_messages(question, sources)), sources
