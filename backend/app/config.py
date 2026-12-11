@@ -1,0 +1,21 @@
+from pydantic_settings import BaseSettings
+
+
+class Settings(BaseSettings):
+    ollama_base_url: str = "http://localhost:11434"
+    chat_model: str = "qwen3.5:2b"
+    embed_model: str = "nomic-embed-text"
+
+    model_config = {"env_file": ".env"}
+    
+    embed_dim: int = 768              # output size of nomic-embed-text
+    qdrant_path: str = "data/qdrant"  # on-disk index folder, relative to where you run Python
+    collection: str = "documents"
+    top_k: int = 5
+    rerank_gate: float = -6.5  # calibrated on ms-marco-MiniLM-L-6-v2 logits; recalibrate if the model or corpus changes
+
+    rerank_model: str = "Xenova/ms-marco-MiniLM-L-6-v2"  # small and fast; compare against BAAI/bge-reranker-base
+    rerank_pool: int = 20
+
+
+settings = Settings()
