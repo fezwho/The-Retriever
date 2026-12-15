@@ -16,6 +16,11 @@ def norm(s: str) -> str:
     return re.sub(r"\s+", " ", s.lower()).strip()
 
 
+def contains_answer(target: str | list[str], text: str) -> bool:
+    targets = [target] if isinstance(target, str) else target
+    return any(norm(t) in norm(text) for t in targets)
+
+
 def classify(text: str) -> str:
     t = norm(text).rstrip(".")
     if any(t.startswith(p) for p in REFUSALS) and len(t) < 120:
@@ -49,7 +54,7 @@ async def main(label: str) -> None:
             if kind != "refusal":
                 print(f"\n[{r['type']}] expected refusal, got {kind}: {r['question']}\n  {text[:300]!r}")
             continue
-        ok = kind == "answer" and norm(r["answer_contains"]) in norm(text)
+        ok = kind == "answer" and contains_answer(r["answer_contains"], text)
         cited = [int(n) for n in re.findall(r"\[(\d+)\]", text)]
         bad = unsupported_quotes(text, sources)
         tally["correct"].append(ok)
@@ -63,6 +68,7 @@ async def main(label: str) -> None:
     print(f"mixed answer+refusal replies: {mixed}")
     Path("evals/runs").mkdir(parents=True, exist_ok=True)
     Path(f"evals/runs/answers-{label}.json").write_text(json.dumps(saved, indent=1), encoding="utf-8")
+
 
 if __name__ == "__main__":
     asyncio.run(main(sys.argv[1] if len(sys.argv) > 1 else "run"))

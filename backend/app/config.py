@@ -4,6 +4,7 @@ from pydantic_settings import BaseSettings
 class Settings(BaseSettings):
     ollama_base_url: str = "http://localhost:11434"
     chat_model: str = "qwen3.5:2b"
+    chat_temperature: float = 0.0  # grounded QA wants low randomness; if you see repetition loops, try 0.1
     embed_model: str = "nomic-embed-text"
 
     model_config = {"env_file": ".env"}

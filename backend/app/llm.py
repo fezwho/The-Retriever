@@ -15,6 +15,7 @@ async def chat(messages: list[dict]) -> str:
         "messages": messages,
         "stream": False,
         "think": False,
+        "options": {"temperature": settings.chat_temperature, "seed": 0},
     }
     async with httpx.AsyncClient(base_url=settings.ollama_base_url, timeout=120) as client:
         try:
@@ -33,6 +34,7 @@ async def chat_stream(messages: list[dict]) -> AsyncIterator[str]:
         "messages": messages,
         "stream": True,
         "think": False,
+        "options": {"temperature": settings.chat_temperature, "seed": 0},
     }
     try:
         async with httpx.AsyncClient(base_url=settings.ollama_base_url, timeout=120) as client:
