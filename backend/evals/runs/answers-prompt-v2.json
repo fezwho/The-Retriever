@@ -1,0 +1,106 @@
+{
+ "What was the average age of participants?": {
+  "kind": "answer",
+  "answer": "The participants were on average 22.22 years old [1]. This is confirmed by a range reported between 20.66 and 24.50 years [1, 2], as well as specific breakdowns for different program years such as year 2 (BA) at 20.66 years, year 3 (BA) at 21.82 years, and year 2 (MA) at 24.50 years [2]."
+ },
+ "How many university students participated in Mariusz Kruk's study?": {
+  "kind": "answer",
+  "answer": "The participants were 20 Polish university students [1]. They were split across three groups with seven females and two males in the second year of their BA programme [1]. Additionally, six students (five females and one male) were in the third year [1], and five all-female students completed their MA program [1]."
+ },
+ "Which university in Poland is Mariusz Kruk affiliated with?": {
+  "kind": "answer",
+  "answer": "Mariusz Kruk is affiliated with the University of Zielona Gora in Poland. [1]"
+ },
+ "In what year did Henri Holec publish his seminal Council of Europe report on learner autonomy?": {
+  "kind": "answer",
+  "answer": "Henri Holec published his seminal report for the Council of Europe in 1981, entitled \"Autonomy in Foreign Language Learning\" [2]."
+ },
+ "Who developed the paradigm of social behavior referenced in the social interactions study?": {
+  "kind": "answer",
+  "answer": "The paradigm of social behavior was developed by B. F. Skinner [1]."
+ },
+ "Which author was cited in 2018 regarding reciprocity in social interaction?": {
+  "kind": "answer",
+  "answer": "According to passage [1], the year cited (Xiao, 2018) refers to a person named Xiao who defines reciprocity from social interaction as a response that determines the reaction of the party initiating it. There is no other author cited with this specific definition in the provided text. The correct answer is Xiao [1]."
+ },
+ "How did Henri Holec define learner autonomy in his 1981 report?": {
+  "kind": "answer",
+  "answer": "Henri Holec defined learner autonomy as \"the ability to take charge of one's own learning\" [2][4]."
+ },
+ "Which specific mobile app did students mention using to practice English listening?": {
+  "kind": "answer",
+  "answer": "Students mentioned using podcasts, which are available through the app called \"Six minutes English,\" to practice listening skills [2]. Additionally, some students referred to using TED for their vocabulary and listening practice [1]. No specific mobile app was mentioned in the text that students used exclusively for practicing English grammar or listening."
+ },
+ "Which authors were cited in 2014 regarding growing research interest in smartphones and tablets?": {
+  "kind": "answer",
+  "answer": "The authors cited for generating interest in smartphones and tablets in recent years are Byrne & Diem [1]."
+ },
+ "What specific page number in Benson 2011 is cited for the three claims about autonomous language learning?": {
+  "kind": "mixed",
+  "answer": "According to Benson (2011), there have always been a connection between educational technologies and learner autonomy, as stated on page 151 [4]. Additionally, the text mentions that autonomous language learning is more effective than non-autonomous language learning, citing p. 16 [5]. However, the specific claims about autonomous learners are attributed to Littlewood (1996) [5], not Benson (2011) directly in those contexts. Therefore, I don't know based on the provided documents."
+ },
+ "Which online German-Polish or multilingual dictionary did students use alongside Google Translate?": {
+  "kind": "answer",
+  "answer": "Students used the diki and ColorDict Dictionary alongside Google Translate [2]."
+ },
+ "Which 2017 study was cited on hand signals and body gestures?": {
+  "kind": "answer",
+  "answer": "The 2017 study cited on hand signals and body gestures is Siwi & Anganti (2017), as mentioned in passages [1] and [2] [1]."
+ },
+ "According to Benson 2011, why is fostering learner autonomy no longer mainly an out-of-class individual effort?": {
+  "kind": "answer",
+  "answer": "Research shows that fostering autonomy is not predominantly a matter of individualizing learning through out-of-class initiatives because classroom-based approaches (Benson, 2011) have gained dominance. This indicates that efforts to foster autonomy should now also focus on the classroom [1][2]."
+ },
+ "What does Lee 2011 state learners develop through social interactions in learner autonomy?": {
+  "kind": "answer",
+  "answer": "Learners \"develop a capacity to analyze, reflect upon and synthesize information to create new perspectives\" [1]."
+ },
+ "What future challenge for technology-mediated learner autonomy did Reinders and White highlight on page 151?": {
+  "kind": "answer",
+  "answer": "According to Reinders and White (2016), \"future enquiry and practice into technology-mediated learner autonomy will need to be increasingly aligned to the tools, settings, and activities that are of significance to language learners\" [1]. They further argue that individuals must be adept at \"critical adaptive learning in order to benefit from and contribute effectively to those settings\" [1]."
+ },
+ "How does Little 1991 define learner autonomy in terms of detachment and reflection?": {
+  "kind": "answer",
+  "answer": "Little (1991) defines learner autonomy as a capacity that includes \"a capacity \u2013 for detachment, critical reflection\" [2]. This is supported by the claim that such learners possess the ability to take control of their own learning [3] and make independent choices [4], which are attributes derived from having knowledge, skills, motivation, and confidence [4]."
+ },
+ "What is the best pizza recipe?": {
+  "kind": "refusal",
+  "answer": "I couldn't find anything relevant in the uploaded documents."
+ },
+ "How does photosynthesis convert sunlight into chemical energy in plants?": {
+  "kind": "refusal",
+  "answer": "I couldn't find anything relevant in the uploaded documents."
+ },
+ "What are the default port numbers for PostgreSQL and Redis in Docker?": {
+  "kind": "refusal",
+  "answer": "I couldn't find anything relevant in the uploaded documents."
+ },
+ "Who won the 2022 FIFA World Cup final in Qatar?": {
+  "kind": "refusal",
+  "answer": "I couldn't find anything relevant in the uploaded documents."
+ },
+ "What brand of smartphones did the 20 Polish university students own during Mariusz Kruk's study?": {
+  "kind": "mixed",
+  "answer": "The provided documents do not contain information regarding the specific brand of smartphones owned by the participants. Therefore, I don't know based on the provided documents."
+ },
+ "What grant amount or funding budget was allocated to Mariusz Kruk at the University of Zielona Gora for this study?": {
+  "kind": "refusal",
+  "answer": "I don't know based on the provided documents."
+ },
+ "What was the exact gender breakdown of male versus female participants among the 20 interviewed students?": {
+  "kind": "answer",
+  "answer": "The study included nine female participants and two males [1], resulting in a gender breakdown of 9 females and 2 males. The researchers noted that these five individuals represented the three-year undergraduate level, while the remaining fifteen participants were either in their second year or their master's program [1]."
+ },
+ "How long in minutes did each semi-structured interview last on average in Mariusz Kruk's study?": {
+  "kind": "refusal",
+  "answer": "I don't know based on the provided documents."
+ },
+ "How many total respondents were observed in Nabila Rizqi Amaliya's social interactions study?": {
+  "kind": "refusal",
+  "answer": "I don't know based on the provided documents."
+ },
+ "In what city or university were the observations for the social interactions and human characteristics study conducted?": {
+  "kind": "mixed",
+  "answer": "The document mentions \"human behavior in terms of all aspects and effects\" as the point of observation [2]. It does not specify a city or university where these observations took place.\n\nI don't know based on the provided documents."
+ }
+}

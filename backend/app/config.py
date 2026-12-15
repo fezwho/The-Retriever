@@ -16,6 +16,7 @@ class Settings(BaseSettings):
 
     rerank_model: str = "Xenova/ms-marco-MiniLM-L-6-v2"  # small and fast; compare against BAAI/bge-reranker-base
     rerank_pool: int = 20
+    qdrant_url: str | None = None  # set to use a Qdrant server; otherwise local on-disk mode
 
 
 settings = Settings()

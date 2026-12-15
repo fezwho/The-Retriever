@@ -1,33 +1,68 @@
 import asyncio
 import json
 import re
+import sys
+import unicodedata
 from pathlib import Path
 
 from app import rag
 from app.lexical import index
 
-REFUSALS = ("don't know", "couldn't find")
+REFUSALS = ("i don't know based on the provided documents", "i couldn't find anything relevant")
 
 
-async def main() -> None:
+def norm(s: str) -> str:
+    s = unicodedata.normalize("NFKC", s).replace("’", "'").replace("‘", "'")
+    return re.sub(r"\s+", " ", s.lower()).strip()
+
+
+def classify(text: str) -> str:
+    t = norm(text).rstrip(".")
+    if any(t.startswith(p) for p in REFUSALS) and len(t) < 120:
+        return "refusal"
+    if any(p in t for p in REFUSALS):
+        return "mixed"  # answers and refuses in the same reply
+    return "answer"
+
+
+def unsupported_quotes(text: str, sources: list[dict]) -> list[str]:
+    quotes = re.findall(r'["“]([^"”]{25,})["”]', text)
+    corpus = norm(" ".join(s["text"] for s in sources))
+    return [q for q in quotes if norm(q).strip(" .…") not in corpus]
+
+
+async def main(label: str) -> None:
     index.rebuild()
     rows = [json.loads(l) for l in Path("evals/golden.jsonl").read_text(encoding="utf-8").splitlines() if l.strip()]
-    stats = {"correct": [], "refused_ok": [], "cite_ok": []}
+    tally = {"correct": [], "refusal_ok": [], "cite_in_range": [], "quotes_supported": []}
+    mixed, saved = 0, {}
     for r in rows:
-        refuse_expected = r["type"] == "unanswerable" or not r["pages"]
-        if not refuse_expected and "answer_contains" not in r:
+        expect_refusal = r["type"] == "unanswerable" or not r["pages"]
+        if not expect_refusal and "answer_contains" not in r:
             continue
         text, sources = await rag.answer(r["question"])
-        refused = any(p in text.lower() for p in REFUSALS)
-        if refuse_expected:
-            stats["refused_ok"].append(refused)
-        else:
-            stats["correct"].append(r["answer_contains"].lower() in text.lower())
-            cited = [int(n) for n in re.findall(r"\[(\d+)\]", text)]
-            stats["cite_ok"].append(bool(cited) and all(1 <= n <= len(sources) for n in cited))
-        print(f"[{r['type']}] refused={refused} | {r['question'][:70]}")
-    for name, vals in stats.items():
+        kind = classify(text)
+        mixed += kind == "mixed"
+        saved[r["question"]] = {"kind": kind, "answer": text}
+        if expect_refusal:
+            tally["refusal_ok"].append(kind == "refusal")
+            if kind != "refusal":
+                print(f"\n[{r['type']}] expected refusal, got {kind}: {r['question']}\n  {text[:300]!r}")
+            continue
+        ok = kind == "answer" and norm(r["answer_contains"]) in norm(text)
+        cited = [int(n) for n in re.findall(r"\[(\d+)\]", text)]
+        bad = unsupported_quotes(text, sources)
+        tally["correct"].append(ok)
+        tally["cite_in_range"].append(bool(cited) and all(1 <= n <= len(sources) for n in cited))
+        tally["quotes_supported"].append(not bad)
+        if not ok or bad:
+            print(f"\n[{r['type']}] {kind} | {r['question']}\n  target: {r['answer_contains']}\n  answer: {text[:300]!r}\n  unsupported quotes: {bad}")
+    print()
+    for name, vals in tally.items():
         print(f"{name}: {sum(vals)}/{len(vals)}")
+    print(f"mixed answer+refusal replies: {mixed}")
+    Path("evals/runs").mkdir(parents=True, exist_ok=True)
+    Path(f"evals/runs/answers-{label}.json").write_text(json.dumps(saved, indent=1), encoding="utf-8")
 
-
-asyncio.run(main())
+if __name__ == "__main__":
+    asyncio.run(main(sys.argv[1] if len(sys.argv) > 1 else "run"))

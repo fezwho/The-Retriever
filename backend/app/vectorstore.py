@@ -7,7 +7,7 @@ import atexit
 from app.config import settings
 from app.ingestion import Chunk
 
-client = QdrantClient(path=settings.qdrant_path)
+client = QdrantClient(url=settings.qdrant_url) if settings.qdrant_url else QdrantClient(path=settings.qdrant_path)
 atexit.register(client.close)
 
 def ensure_collection() -> None:

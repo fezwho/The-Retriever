@@ -1,0 +1,106 @@
+{
+ "What was the average age of participants?": {
+  "kind": "answer",
+  "answer": "The study participants were on average 22.22 years old [1]."
+ },
+ "How many university students participated in Mariusz Kruk's study?": {
+  "kind": "answer",
+  "answer": "Mariusz Kruk's study included a total of 20 university students [1]. These participants consisted of 14 students from their undergraduate programs and five students from their master's program [2]. The subjects were all Polish university students of English philology [2]."
+ },
+ "Which university in Poland is Mariusz Kruk affiliated with?": {
+  "kind": "answer",
+  "answer": "Mariusz Kruk is affiliated with the University of Zielona Gora in Poland [1]."
+ },
+ "In what year did Henri Holec publish his seminal Council of Europe report on learner autonomy?": {
+  "kind": "answer",
+  "answer": "Henri Holec published his seminal Council of Europe report entitled *Autonomy in Foreign Language Learning* in 1981 [1]."
+ },
+ "Who developed the paradigm of social behavior referenced in the social interactions study?": {
+  "kind": "answer",
+  "answer": "B. F. Skinner developed the paradigm of social behavior referenced in the study [1]. This paradigm was applied by classifying respondents into categories based on aspects of their background while using qualitative methods derived from objective observations [2]. The author adopted this approach because human behavior can be absorbed by the senses and has the opportunity to be repeated and persist [3]."
+ },
+ "Which author was cited in 2018 regarding reciprocity in social interaction?": {
+  "kind": "answer",
+  "answer": "Xiao (2018) is the author cited regarding reciprocity in social interaction, which is defined as a response that determines the reaction of the party initiating the interaction. [1]"
+ },
+ "How did Henri Holec define learner autonomy in his 1981 report?": {
+  "kind": "answer",
+  "answer": "Henri Holec defined autonomy in his 1981 report as \"the ability to take charge of one's own learning\" [1]. This notion was introduced in a seminal report for the Council of Europe entitled Autonomy in Foreign Language Learning [2]. Holec's idea of autonomy encompasses components and capacities on the part of language learners, such as self-directed learning [3]."
+ },
+ "Which specific mobile app did students mention using to practice English listening?": {
+  "kind": "answer",
+  "answer": "Students mentioned using the **Fiszkoteka** app to listen to podcasts [2] and the **Six minutes English** app to practice listening [2]."
+ },
+ "Which authors were cited in 2014 regarding growing research interest in smartphones and tablets?": {
+  "kind": "answer",
+  "answer": "Byrne & Diem [1] are cited as having generated a lot of research interest in recent years."
+ },
+ "What specific page number in Benson 2011 is cited for the three claims about autonomous language learning?": {
+  "kind": "answer",
+  "answer": "The three claims by Benson (2011) are cited from page 16 [5]."
+ },
+ "Which online German-Polish or multilingual dictionary did students use alongside Google Translate?": {
+  "kind": "answer",
+  "answer": "The provided documents do not mention which online German-Polish or multilingual dictionaries were used alongside Google Translate."
+ },
+ "Which 2017 study was cited on hand signals and body gestures?": {
+  "kind": "answer",
+  "answer": "The 2017 study cited regarding hand signals and body gestures is Siwi & Anganti [1] and [2]."
+ },
+ "According to Benson 2011, why is fostering learner autonomy no longer mainly an out-of-class individual effort?": {
+  "kind": "answer",
+  "answer": "Fostering learner autonomy is no longer predominantly a matter of individualizing learning through out-of-class initiatives since the dominance of classroom-based approaches [1]."
+ },
+ "What does Lee 2011 state learners develop through social interactions in learner autonomy?": {
+  "kind": "answer",
+  "answer": "According to Lee (2011), through social interactions language learners \"develop a capacity to analyze, reflect upon and synthesize information to create new perspectives\" [1]. This development relates to the fact that autonomous learners \"always do things for themselves, but they may or may not do things on their own\" [1]."
+ },
+ "What future challenge for technology-mediated learner autonomy did Reinders and White highlight on page 151?": {
+  "kind": "answer",
+  "answer": "Reinders and White (2016) highlighted that the potential range of settings, tools, and experiences is now virtually limitless, requiring individuals to become increasingly adept at critical adaptive learning to benefit from these environments. They argue that future inquiry into technology-mediated learner autonomy must be aligned with the specific tools, settings, and activities significant to language learners [1]."
+ },
+ "How does Little 1991 define learner autonomy in terms of detachment and reflection?": {
+  "kind": "answer",
+  "answer": "Little (1991) defines learner autonomy as involving \"a capacity \u2013 for detachment, critical reflection, decision-making, and independent action\" [1]. This definition highlights that autonomy encompasses the skills necessary for learners to analyze and make choices on their own [4]."
+ },
+ "What is the best pizza recipe?": {
+  "kind": "refusal",
+  "answer": "I couldn't find anything relevant in the uploaded documents."
+ },
+ "How does photosynthesis convert sunlight into chemical energy in plants?": {
+  "kind": "refusal",
+  "answer": "I couldn't find anything relevant in the uploaded documents."
+ },
+ "What are the default port numbers for PostgreSQL and Redis in Docker?": {
+  "kind": "refusal",
+  "answer": "I couldn't find anything relevant in the uploaded documents."
+ },
+ "Who won the 2022 FIFA World Cup final in Qatar?": {
+  "kind": "refusal",
+  "answer": "I couldn't find anything relevant in the uploaded documents."
+ },
+ "What brand of smartphones did the 20 Polish university students own during Mariusz Kruk's study?": {
+  "kind": "refusal",
+  "answer": "I don't know based on the provided documents."
+ },
+ "What grant amount or funding budget was allocated to Mariusz Kruk at the University of Zielona Gora for this study?": {
+  "kind": "refusal",
+  "answer": "I don't know based on the provided documents."
+ },
+ "What was the exact gender breakdown of male versus female participants among the 20 interviewed students?": {
+  "kind": "answer",
+  "answer": "Among the 20 Polish university student participants, there were two males and eighteen females (seven males and two males in the BA program, all five in the MA program were female) [1]. This results in a gender breakdown of two males and eighteen females."
+ },
+ "How long in minutes did each semi-structured interview last on average in Mariusz Kruk's study?": {
+  "kind": "refusal",
+  "answer": "I don't know based on the provided documents."
+ },
+ "How many total respondents were observed in Nabila Rizqi Amaliya's social interactions study?": {
+  "kind": "refusal",
+  "answer": "I don't know based on the provided documents."
+ },
+ "In what city or university were the observations for the social interactions and human characteristics study conducted?": {
+  "kind": "refusal",
+  "answer": "I don't know based on the provided documents."
+ }
+}

@@ -9,12 +9,14 @@ from app import llm
 from app import retrieval
 from app.config import settings
 
+PROMPT_VERSION = "v2"
 SYSTEM_PROMPT = (
     "You answer questions using ONLY the numbered context passages provided. "
-    "Cite the passages you use like [1] or [2]. "
-    "If the passages do not contain the answer, reply exactly: "
-    "\"I don't know based on the provided documents.\" "
-    "Do not use outside knowledge."
+    "Answer in one to three sentences and put a citation like [1] right after each claim. "
+    "Quote only text that appears verbatim in a passage. "
+    "If the passages do not contain the answer, reply with exactly: "
+    "\"I don't know based on the provided documents.\" and nothing else. "
+    "Never give an answer and a refusal in the same reply. Do not use outside knowledge."
 )
 
 NOT_FOUND = "I couldn't find anything relevant in the uploaded documents."
