@@ -1,7 +1,9 @@
 ﻿import asyncio
 import json
+import re
 import statistics
 import sys
+import unicodedata
 from collections import defaultdict
 from pathlib import Path
 
@@ -11,6 +13,20 @@ from app.retrieval import retrieve
 K_VALUES = (1, 3, 5, 10)
 GOLDEN = Path("evals/golden.jsonl")
 HISTORY = Path("evals/history.jsonl")
+STRICT = "--strict" in sys.argv
+
+
+def norm(s: str) -> str:
+    s = unicodedata.normalize("NFKC", s).replace("’", "'").replace("‘", "'")
+    return re.sub(r"\s+", " ", s.lower()).strip()
+
+
+def is_hit(p: dict, r: dict) -> bool:
+    if p["source"] != r["source"]:
+        return False
+    if STRICT:  # the chunk must contain the evidence phrase, not merely come from the right page
+        return norm(r["evidence"]) in norm(p["text"])
+    return p["page"] in r["pages"]
 
 
 async def main(label: str, mode: str) -> None:
@@ -30,11 +46,7 @@ async def main(label: str, mode: str) -> None:
             if score is not None:
                 no_answer[r["type"]].append(score)
             continue
-        rank = next(
-            (i for i, p in enumerate(results, 1)
-             if p["source"] == r["source"] and p["page"] in r["pages"]),
-            None,
-        )
+        rank = next((i for i, p in enumerate(results, 1) if is_hit(p, r)), None)
         per_q[r["question"]] = rank
         if rank is not None and results:
             hit = results[rank - 1]
@@ -81,4 +93,5 @@ async def main(label: str, mode: str) -> None:
 
 
 if __name__ == "__main__":
-    asyncio.run(main(sys.argv[1], sys.argv[2] if len(sys.argv) > 2 else "hybrid+rerank"))
+    mode = next((a for a in sys.argv[2:] if not a.startswith("--")), "hybrid+rerank")
+    asyncio.run(main(sys.argv[1], mode))

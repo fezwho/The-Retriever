@@ -11,6 +11,7 @@ from app import llm, rag, rerank, vectorstore
 from app.embeddings import embed
 from app.ingestion import ingest_pdf
 from app.lexical import index
+from app import agent
 
 
 @asynccontextmanager
@@ -122,3 +123,20 @@ async def upload_document(file: UploadFile = File(...)):
     await asyncio.to_thread(vectorstore.upsert_chunks, chunks, vectors)
     await asyncio.to_thread(index.rebuild)  # new chunks must be searchable by keyword too
     return {"filename": name, "chunks": len(chunks)}
+
+
+@app.post("/agent/stream")
+async def agent_stream(request: ChatRequest):
+    async def event_generator():
+        try:
+            async for event, data in agent.run_agent(request.message):
+                yield sse(event, data)
+            yield sse("done", {})
+        except llm.LLMError:
+            yield sse("error", {"detail": "LLM backend unavailable"})
+
+    return StreamingResponse(
+        event_generator(),
+        media_type="text/event-stream",
+        headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"},
+    )

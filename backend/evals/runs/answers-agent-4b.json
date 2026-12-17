@@ -1,0 +1,106 @@
+{
+ "What was the average age of participants?": {
+  "kind": "answer",
+  "answer": "The average age of the participants was **22.22 years**.\n\nThis is based on the study involving 20 Polish university students of English philology [1]."
+ },
+ "How many university students participated in Mariusz Kruk's study?": {
+  "kind": "answer",
+  "answer": "Based on the provided documents, 20 university students participated in Mariusz Kruk's study [1]."
+ },
+ "Which university in Poland is Mariusz Kruk affiliated with?": {
+  "kind": "answer",
+  "answer": "Based on the document provided, Mariusz Kruk is affiliated with the **University of Zielona Gora** in Poland [1]."
+ },
+ "In what year did Henri Holec publish his seminal Council of Europe report on learner autonomy?": {
+  "kind": "answer",
+  "answer": "Based on the provided documents, Henri Holec published his seminal Council of Europe report on learner autonomy in **1981**. The document states that \"the notion of autonomy was introduced and popularized in 1981 by Henri Holec in his seminal report for the Council of Europe entitled Autonomy in Foreign Language Learning\" [1]."
+ },
+ "Who developed the paradigm of social behavior referenced in the social interactions study?": {
+  "kind": "answer",
+  "answer": "Based on the provided documents, the paradigm of social behavior referenced in the study was developed by **B. F. Skinner**. The text states that the study uses \"the paradigm of social behavior by B. F. Skinner by applying the flow of behavioralism into sociology\" [1]."
+ },
+ "Which author was cited in 2018 regarding reciprocity in social interaction?": {
+  "kind": "answer",
+  "answer": "Based on the provided documents, **Xiao** was cited in 2018 regarding reciprocity in social interaction [1]."
+ },
+ "How did Henri Holec define learner autonomy in his 1981 report?": {
+  "kind": "answer",
+  "answer": "Based on the provided documents, Henri Holec defined learner autonomy in his 1981 report as **\"the ability to take charge of one's own learning\"** [1]."
+ },
+ "Which specific mobile app did students mention using to practice English listening?": {
+  "kind": "answer",
+  "answer": "Based on the provided documents, two students mentioned using **Voscreen** and **WhatsApp** as mobile apps for practicing English listening. Voscreen is described as an app for watching videos, which can be used to practice listening skills [2]."
+ },
+ "Which authors were cited in 2014 regarding growing research interest in smartphones and tablets?": {
+  "kind": "answer",
+  "answer": "Based on the provided documents, the authors cited in 2014 regarding growing research interest in smartphones and tablets are Byrne & Diem [1]."
+ },
+ "What specific page number in Benson 2011 is cited for the three claims about autonomous language learning?": {
+  "kind": "answer",
+  "answer": "Based on the provided documents, the three claims about autonomous language learning cited from Benson (2011) are:\n\n(a) language learners naturally tend to take control of their learning,\n(b) learners who lack autonomy are capable of developing it, and\n(c) autonomous language learning is more effective than non-autonomous language learning.\n\nHowever, the provided text does not specify a page number for these claims in Benson (2011). It only cites the work as \"Benson, 2011\" without further details like volume, issue, or page numbers for these specific points."
+ },
+ "Which online German-Polish or multilingual dictionary did students use alongside Google Translate?": {
+  "kind": "mixed",
+  "answer": "Based on the provided documents, the text mentions that students used online dictionaries such as **diki** and **ColorDict Dictionary**, alongside Google Translate [2]. However, it does not specifically mention a \"German-Polish\" dictionary or confirm if these specific tools were used for German-Polish translation. The document notes that the interviews were conducted in Polish to allow participants to elaborate freely [3], but it does not specify which online dictionaries were used for German-Polish translations.\n\nTherefore, I don't know based on the provided documents which specific online German-Polish or multilingual dictionary students used alongside Google Translate."
+ },
+ "Which 2017 study was cited on hand signals and body gestures?": {
+  "kind": "answer",
+  "answer": "Based on the provided documents, the 2017 study cited regarding hand signals and body gestures is by **Siwi & Anganti** [1][2]."
+ },
+ "According to Benson 2011, why is fostering learner autonomy no longer mainly an out-of-class individual effort?": {
+  "kind": "answer",
+  "answer": "According to Benson (2011), fostering learner autonomy is no longer mainly an out-of-class individual effort because \"the dominance of classroom-based approaches\" has shifted the focus. The text notes that it used to be seen as a matter of \"individualizing learning through out-of-class initiatives,\" but recent research shows this is no longer the predominant view [1]."
+ },
+ "What does Lee 2011 state learners develop through social interactions in learner autonomy?": {
+  "kind": "answer",
+  "answer": "Based on the provided documents, Lee (2011) states that through social interactions, language learners \"develop a capacity to analyze, reflect upon and synthesize information to create new perspectives\" [1]."
+ },
+ "What future challenge for technology-mediated learner autonomy did Reinders and White highlight on page 151?": {
+  "kind": "answer",
+  "answer": "Based on the provided documents, Reinders and White highlighted that future enquiry and practice into technology-mediated learner autonomy will need to be increasingly aligned to the tools, settings, and activities that are of significance to language learners [1]. They further argued that as the potential range of these settings, tools, and experiences becomes virtually limitless, individuals need to be increasingly adept at critical adaptive learning in order to benefit from and contribute effectively to those settings [1]."
+ },
+ "How does Little 1991 define learner autonomy in terms of detachment and reflection?": {
+  "kind": "answer",
+  "answer": "Based on the provided documents, Little (1991) defines learner autonomy as including \"a capacity \u2013 for detachment, critical reflection, decision-making, and independent action\" [1]."
+ },
+ "What is the best pizza recipe?": {
+  "kind": "refusal",
+  "answer": "I don't know based on the provided documents."
+ },
+ "How does photosynthesis convert sunlight into chemical energy in plants?": {
+  "kind": "refusal",
+  "answer": "I don't know based on the provided documents."
+ },
+ "What are the default port numbers for PostgreSQL and Redis in Docker?": {
+  "kind": "refusal",
+  "answer": "I don't know based on the provided documents."
+ },
+ "Who won the 2022 FIFA World Cup final in Qatar?": {
+  "kind": "refusal",
+  "answer": "I don't know based on the provided documents."
+ },
+ "What brand of smartphones did the 20 Polish university students own during Mariusz Kruk's study?": {
+  "kind": "mixed",
+  "answer": "I don't know based on the provided documents. The search results mention that 20 Polish university students participated in a study by Mariusz Kruk regarding their use of mobile devices for English language learning, but they do not specify what brand of smartphones these students owned."
+ },
+ "What grant amount or funding budget was allocated to Mariusz Kruk at the University of Zielona Gora for this study?": {
+  "kind": "mixed",
+  "answer": "I don't know based on the provided documents. The search results show a research paper by Mariusz Kruk from the University of Zielona Gora, but they do not contain any information about grant amounts or funding budgets allocated for this study."
+ },
+ "What was the exact gender breakdown of male versus female participants among the 20 interviewed students?": {
+  "kind": "answer",
+  "answer": "Based on the provided documents, the gender breakdown of the 20 interviewed students is as follows:\n\n*   **Females:** 19 participants (seven from the second year BA, five from the third year BA, and all five from the second year MA)\n*   **Males:** 1 participant (two males mentioned in the text, but only one appears to be listed in the detailed table)\n\nThe document states that there were nine students in the second year of their BA program (seven females and two males), six in the third year (five females and one male), and five in the second year of their MA program (all females). However, the detailed table only lists one male student (S6)."
+ },
+ "How long in minutes did each semi-structured interview last on average in Mariusz Kruk's study?": {
+  "kind": "mixed",
+  "answer": "I don't know based on the provided documents. The search results mention that data was collected from 20 students using semi-structured interviews, but they do not specify the duration of these interviews or provide an average length in minutes."
+ },
+ "How many total respondents were observed in Nabila Rizqi Amaliya's social interactions study?": {
+  "kind": "mixed",
+  "answer": "I don't know based on the provided documents. The search results mention that the study uses qualitative research methods and refers to results based on objective observations of human behavior, but they do not specify the total number of respondents observed in Nabila Rizqi Amaliya's social interactions study."
+ },
+ "In what city or university were the observations for the social interactions and human characteristics study conducted?": {
+  "kind": "mixed",
+  "answer": "I don't know based on the provided documents. The search results show that the study was conducted using qualitative research methods and involved objective observations of human behavior, but they do not specify the city or university where these observations took place."
+ }
+}

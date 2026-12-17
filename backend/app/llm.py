@@ -49,3 +49,22 @@ async def chat_stream(messages: list[dict]) -> AsyncIterator[str]:
                     yield chunk["message"]["content"]
     except httpx.HTTPError as exc:
         raise LLMError(str(exc)) from exc
+    
+
+async def chat_with_tools(messages: list[dict], tools: list[dict] | None) -> dict:
+    payload = {
+        "model": settings.chat_model,
+        "messages": messages,
+        "stream": False,   # tool calls arrive as one complete message
+        "think": False,
+        "options": {"temperature": settings.chat_temperature, "seed": 0},
+    }
+    if tools:
+        payload["tools"] = tools
+    async with httpx.AsyncClient(base_url=settings.ollama_base_url, timeout=300) as client:
+        try:
+            response = await client.post("/api/chat", json=payload)
+            response.raise_for_status()
+        except httpx.HTTPError as exc:
+            raise LLMError(str(exc)) from exc
+    return response.json()["message"]
