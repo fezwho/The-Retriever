@@ -8,12 +8,13 @@ export interface Source {
 
 export type StreamEvent =
   | { type: 'sources'; sources: Source[] }
+  | { type: 'step'; tool: string; input: Record<string, unknown>; result: string }
   | { type: 'token'; text: string }
   | { type: 'done' }
   | { type: 'error'; detail: string }
 
-export async function* askStream(question: string, signal: AbortSignal): AsyncGenerator<StreamEvent> {
-  const res = await fetch('/api/ask/stream', {
+export async function* askStream(question: string, signal: AbortSignal, agent = false): AsyncGenerator<StreamEvent> {
+  const res = await fetch(agent ? '/api/agent/stream' : '/api/ask/stream', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ message: question }),

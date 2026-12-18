@@ -1,11 +1,14 @@
 import { useRef, useState } from 'react'
-import { askStream, uploadPdf, type Source } from './api'
+import { askStream, uploadPdf, type Source, type StreamEvent } from './api'
 import './App.css'
+
+type Step = Extract<StreamEvent, { type: 'step' }>
 
 interface Message {
   role: 'user' | 'assistant'
   text: string
   sources?: Source[]
+  steps?: Step[]
 }
 
 export default function App() {
@@ -13,6 +16,7 @@ export default function App() {
   const [input, setInput] = useState('')
   const [busy, setBusy] = useState(false)
   const [status, setStatus] = useState('')
+  const [agent, setAgent] = useState(false)
   const abortRef = useRef<AbortController | null>(null)
 
   async function onUpload(e: React.ChangeEvent<HTMLInputElement>) {
@@ -41,8 +45,9 @@ export default function App() {
 
     abortRef.current = new AbortController()
     try {
-      for await (const ev of askStream(question, abortRef.current.signal)) {
+      for await (const ev of askStream(question, abortRef.current.signal, agent)) {
         if (ev.type === 'sources') updateLast((msg) => ({ ...msg, sources: ev.sources }))
+        else if (ev.type === 'step') updateLast((msg) => ({ ...msg, steps: [...(msg.steps ?? []), ev] }))
         else if (ev.type === 'token') updateLast((msg) => ({ ...msg, text: msg.text + ev.text }))
         else if (ev.type === 'error') updateLast((msg) => ({ ...msg, text: ev.detail }))
       }
@@ -59,6 +64,9 @@ export default function App() {
     <main className="app">
       <header>
         <h1>The Retriever</h1>
+        <label>
+          <input type="checkbox" checked={agent} onChange={(e) => setAgent(e.target.checked)} /> Agent mode
+        </label>
         <label className="upload">
           Upload PDF
           <input type="file" accept="application/pdf" onChange={onUpload} hidden />
@@ -70,6 +78,18 @@ export default function App() {
         {messages.map((m, i) => (
           <div key={i} className={`msg ${m.role}`}>
             <p>{m.text || (busy ? '...' : '')}</p>
+            {m.steps && m.steps.length > 0 && (
+              <details>
+                <summary>{m.steps.length} agent steps</summary>
+                {m.steps.map((s, i) => (
+                  <blockquote key={i}>
+                    <strong>{s.tool}</strong> {JSON.stringify(s.input)}
+                    <br />
+                    result: {s.result}
+                  </blockquote>
+                ))}
+              </details>
+            )}
             {m.sources && m.sources.length > 0 && (
               <details>
                 <summary>{m.sources.length} sources</summary>
