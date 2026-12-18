@@ -130,8 +130,3 @@ Only 1 strict miss: *`What mobile learning activities did students do outside of
 4. **Authentication & multi-tenancy** (per-user Qdrant collections/filters and upload ACLs).
 5. **GPU serving (vLLM)** to drop TTFT from `~14.5s` on CPU to sub-second latency.
 
-```
-
----
-
-```
