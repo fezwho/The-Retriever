@@ -27,11 +27,14 @@ class Settings(BaseSettings):
     top_k: int = 3
     rerank_gate: float = -6.5  # calibrated on ms-marco-MiniLM-L-6-v2 logits; recalibrate if the model or corpus changes
 
-    database_url: str = "postgresql+asyncpg://retriever:retriever_dev@localhost:5432/retriever"
+    # 127.0.0.1, not localhost: Windows tries IPv6 first, which costs 2 s per connection
+    database_url: str = "postgresql+asyncpg://retriever:retriever_dev@127.0.0.1:5432/retriever"
 
     rerank_model: str = "Xenova/ms-marco-MiniLM-L-6-v2"  # small and fast; compare against BAAI/bge-reranker-base
     rerank_pool: int = 20
     qdrant_url: str | None = None  # set to use a Qdrant server; otherwise local on-disk mode
+
+    worker_heartbeat_file: str | None = None  # touched while the worker is alive; Compose uses it as a healthcheck
 
     model_config = {"env_file": ".env", "extra": "ignore"}
 

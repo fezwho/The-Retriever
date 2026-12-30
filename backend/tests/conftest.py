@@ -3,7 +3,7 @@ import subprocess
 import sys
 
 # must run before the app imports its settings, so everything points at the test database
-os.environ["DATABASE_URL"] = "postgresql+asyncpg://retriever:retriever_dev@localhost:5432/retriever_test"
+os.environ["DATABASE_URL"] = "postgresql+asyncpg://retriever:retriever_dev@127.0.0.1:5432/retriever_test"
 os.environ["CODE_COLLECTION"] = "code_chunks_test"
 
 import pytest

@@ -7,10 +7,6 @@ Connect a public GitHub repo and make it explorable, searchable and answerable, 
 
 This repo is also the owner's flagship portfolio project for full stack AI engineer interviews (React + Python), shown on LinkedIn and GitHub. So every claim must be measured, every limitation stated, and every design decision defensible out loud. A feature that cannot be explained or measured does not belong here.
 
-## First tasks (do these before Phase 0, then delete this section)
-1. Install the project helpers from `docs/claude-setup/`: copy `defend.md` and `checkpoint.md` into `.claude/commands/`, and `settings.json` into `.claude/settings.json` (it blocks reading `.env` files). This gives the owner two commands: `/checkpoint <phase number>` and `/defend`.
-2. Read `docs/ROADMAP.md` and `docs/DECISIONS.md`, run the git checks listed under Current status, then start Phase 0.
-
 ## Hard rules
 - Never read, print, log or commit `backend/.env` or any API key. Never log request headers.
 - Only public repos may go to hosted LLMs. Private repos may only use the local provider (enforced in Phase 4).
@@ -30,11 +26,15 @@ This repo is also the owner's flagship portfolio project for full stack AI engin
 
 ## Commands (PowerShell)
 ```
-docker compose up -d postgres qdrant
+docker compose up -d                    # whole stack, API on http://localhost:8000/docs
+docker compose up -d postgres qdrant    # only the services, to run the code below by hand
+pre-commit install                      # once per clone
 cd backend
+pip install -r requirements-dev.txt
 uvicorn app.main:app --reload --reload-dir app
 python -m app.worker
 python -m pytest tests -q --ignore=tests\test_units.py
+ruff check . ; ruff format .
 alembic revision --autogenerate -m "message"
 alembic upgrade head
 ```
@@ -52,12 +52,12 @@ Tests use database `retriever_test` and Qdrant collection `code_chunks_test` (se
 ## Legacy v1 code (delete as it gets replaced)
 `app/agent.py`, `app/embeddings.py`, `app/ingestion.py`, `app/lexical.py`, `app/llm.py`, `app/rag.py`, `app/retrieval.py`, `app/vectorstore.py`, `app/legacy_main.py`, `tests/test_units.py`, and the root scripts in `backend/` (`answer_eval.py`, `run_eval.py`, `gate_check.py`, `latency_*.py`, `*_test.py` and similar). `app/rerank.py` is reusable. The frontend is still the v1 PDF chat UI and gets rebuilt in Phase 3.
 
-## Current status (verified from disk on 2026-12-31, confirm with git)
-- The git branch is `master`, not `v2`. Most v2 work is probably uncommitted. First task: `git status`, `git log --oneline -8`, `git tag`, confirm `v1.0` exists and is pushed, create branch `v2` from the current state, commit a checkpoint. Do not rewrite history.
-- Working and tested (21 tests passed at last run): gateway failover, job queue with two workers, repos and jobs API, chunking, secret redaction, hybrid search, tenant-isolation test, repo registration with a job in one transaction.
-- Ingest of `encode/httpx` took about 22 minutes (1244 chunks). Cause unknown (suspects: model cache not used, CPU-bound batching). Instrument and fix it in Phase 1.
+## Current status (2026-12-31, confirm with git)
+- Phase 0 is written on branch `v2` but NOT closed: helpers in `.claude/`, compose stack with worker and one-shot migrations, ruff and pre-commit config, `.env.example`. 23 tests pass and API plus worker run by hand. Still open: build the image, see `docker compose up` come up healthy, run ruff once, install the hook, tag `phase-0`.
+- Then: Phase 1, starting with the job lease (item 0 in the roadmap).
+- Ingest of `encode/httpx` took 22m40s, then 24m57s with a warm model cache (1244 chunks). Cause not yet measured. Not the download.
 - Not yet applied: ingest timing instrumentation, length-sorted batches, storing the commit SHA, `build_code_eval.py`, `run_code_eval.py` (specs in the roadmap, Phase 1).
-- Known gaps: `docker-compose.yml` backend uses `postgresql://` but the app needs `postgresql+asyncpg://`; compose has no worker service; `backend/Dockerfile` uses python 3.12 while the venv is 3.13; `.env.example` is missing; stray `body.json` in the repo root; root `README.md` still describes v1.
+- Known gaps: no job lease (above); the v1 frontend is behind the compose profile `v1-ui` and cannot talk to the v2 API; root `README.md` still describes v1; model caches exist twice (`data/models` and `backend/data/models`, because paths are relative to where Python runs).
 - TypeScript chunking is only covered by a unit test. Run it on a real TS repo before trusting it.
 
 ## Interview prep track

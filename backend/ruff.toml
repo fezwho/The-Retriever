@@ -1,0 +1,20 @@
+line-length = 120
+target-version = "py313"
+# v1 code is excluded instead of cleaned up: it gets deleted as v2 replaces it.
+extend-exclude = [
+    "app/agent.py", "app/embeddings.py", "app/ingestion.py", "app/lexical.py", "app/llm.py", "app/rag.py",
+    "app/retrieval.py", "app/vectorstore.py", "app/legacy_main.py", "tests/test_units.py",
+    "answer_eval.py", "compare_runs.py", "context_size.py", "diff_answers.py", "gate_check.py", "index_test.py",
+    "ingest_folder.py", "ingest_test.py", "latency_bench.py", "latency_probe.py", "llm_smoke_test.py",
+    "rescore.py", "run_eval.py", "search_test.py", "validate_golden.py",
+]
+
+[lint]
+# errors, imports, bugbear, modern syntax, async mistakes, and bandit's security checks
+select = ["E", "F", "W", "I", "B", "UP", "ASYNC", "S"]
+
+[lint.per-file-ignores]
+"tests/*" = ["S101", "S105", "S106", "S603"]  # asserts and fake secrets are the point of the tests
+
+[lint.flake8-bugbear]
+extend-immutable-calls = ["fastapi.Depends", "fastapi.Query"]

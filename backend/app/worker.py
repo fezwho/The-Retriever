@@ -2,15 +2,18 @@ import asyncio
 import json
 import logging
 import traceback
+from pathlib import Path
 
-from app.ingest import ingest_repo
 from sqlalchemy import text
 
+from app.config import settings
 from app.db import SessionLocal
+from app.ingest import ingest_repo
 
 log = logging.getLogger("worker")
 MAX_ATTEMPTS = 3
 POLL_SECONDS = 2
+HEARTBEAT_SECONDS = 15
 
 # Atomically claim one job. FOR UPDATE SKIP LOCKED makes concurrent workers skip rows
 # another worker has locked, so no job is ever claimed twice. Stale 'running' jobs
@@ -63,8 +66,19 @@ async def process(job) -> None:
         await s.commit()
 
 
+async def heartbeat(path: Path) -> None:
+    """A separate task, so a long job still counts as alive but a blocked event loop does not."""
+    while True:
+        path.touch()
+        await asyncio.sleep(HEARTBEAT_SECONDS)
+
+
 async def main() -> None:
     logging.basicConfig(level=logging.INFO)
+    if settings.worker_heartbeat_file:
+        # keep the reference: asyncio only holds tasks weakly
+        beat = asyncio.create_task(heartbeat(Path(settings.worker_heartbeat_file)))
+        beat.add_done_callback(lambda t: log.error("heartbeat stopped: %s", t.exception()) if not t.cancelled() else None)
     log.info("worker started")
     while True:
         async with SessionLocal() as s:

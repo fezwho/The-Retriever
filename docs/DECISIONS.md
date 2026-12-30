@@ -26,6 +26,12 @@ Append new entries at the top of the relevant section: decision, alternatives, e
 - Identifier splitting before BM25 so "async client" can match `AsyncClient`.
 
 ## Platform
+- **127.0.0.1 instead of localhost** for Postgres. On Windows `localhost` tries IPv6 first while the container listens only on IPv4: a new connection took 2050 to 2073 ms vs 9 to 11 ms (n=5 each). The 14 API tests went from 33 s to 2.4 s. Limit: an old `backend/.env` that sets `localhost` keeps the penalty.
+- **Compose layout**: one image for API and worker, a one-shot `migrate` service that both wait for (alternative: migrate on API startup, which races once there are replicas), a shared volume for model weights (alternative: bake about 600 MB into the image). Limit: the first start needs a download.
+- **Worker healthcheck is a heartbeat file** written by a separate asyncio task (alternative: an HTTP port in the worker). It proves the event loop is alive, not that a job is making progress.
+- **Ports bind to 127.0.0.1** until auth exists (Phase 4). Qdrant was previously reachable from the local network.
+- **Docker build context is an allowlist**, so `.env`, data and evals cannot reach the image by accident.
+- **ruff** (MIT) for lint and format, **pre-commit** (MIT) to run it. v1 files are excluded, not cleaned, because they get deleted. Limit: `requirements.txt` is a hand-maintained pin list without hashes.
 - **Postgres job queue** with `FOR UPDATE SKIP LOCKED`: no extra service, enqueue in the same transaction as the data, at-least-once delivery. Verified with two workers: every job claimed once, a failing job retried 3 times. Limits: polling latency, no retry backoff yet, no janitor for jobs stuck in `running` after repeated crashes.
 - **Tenant-safe vector access**: all Qdrant calls go through `RepoIndex`, which cannot be built without a repo_id, plus a test that fails if any other module calls `query_points`, plus a two-repo leakage test.
 - Qdrant native sparse vectors with server-side RRF replace the in-memory BM25 index, which broke with more than one replica.

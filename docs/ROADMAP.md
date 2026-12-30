@@ -24,7 +24,8 @@ Target: about 3 weeks of focused work. Each phase ends demoable, tested, tagged 
 - Done when: clean `git status`, `docker compose up` brings up postgres, qdrant, backend, worker.
 
 ## Phase 1: Ingest speed and a real retrieval eval (2 to 3 days)
-1. Instrument ingest: time clone, chunk, dense, sparse, upsert; store `stats.timings` and `stats.commit` on the repo row. Sort chunks by length before batching. Check that the fastembed cache is used (look for a model download in the worker log) and tune ONNX threads. Target: httpx under 5 minutes.
+0. Fix first, found in Phase 0: the queue reclaims a `running` job after 10 minutes, but an ingest can take over 20, so a second worker would run the same ingest at the same time. Renew the claim while a job runs (lease) and test it with two workers.
+1. Instrument ingest: time clone, chunk, dense, sparse, upsert; store `stats.timings` and `stats.commit` on the repo row. Sort chunks by length before batching. The model download is not the main cause: a second httpx run with a warm cache took 24m57s vs 22m40s. Look at CPU-bound batching first, and tune ONNX threads. Target: httpx under 5 minutes.
 2. Incremental re-index: hash each file, re-embed only files whose hash changed, delete vectors of removed files.
 3. Eval from git history, no hand labels:
    - `build_code_eval.py <repo_dir> <out.jsonl>`: from `git log --no-merges -n 4000 --name-only`, keep commits with a subject of 25+ characters that is not a bump, release or merge, that changed 1 to 6 non-test, non-doc source files which still exist, with at most 15 files changed overall. Sample 120 with a fixed seed. Store the commit SHA, and flag queries that contain an identifier.
