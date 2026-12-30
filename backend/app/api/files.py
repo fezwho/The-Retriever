@@ -32,7 +32,7 @@ async def list_files(repo: Repo = Depends(ready_repo), session: AsyncSession = D
     return [FileEntry(path=p, language=language_of(p)) for p in paths]
 
 
-def _read(root: Path, path: str) -> bytes:
+def read_indexed(root: Path, path: str) -> bytes:
     full = root / path
     if full.is_symlink() or not full.resolve().is_relative_to(root.resolve()):
         raise FileNotFoundError(path)
@@ -49,7 +49,7 @@ async def read_file(
     if await session.get(RepoFile, (repo.id, path)) is None:
         raise HTTPException(status_code=404, detail="file not found in the index")
     try:
-        data = await asyncio.to_thread(_read, Path(settings.repos_dir) / str(repo.id), path)
+        data = await asyncio.to_thread(read_indexed, Path(settings.repos_dir) / str(repo.id), path)
     except OSError:
         raise HTTPException(status_code=404, detail="file is no longer on disk") from None
     text, _ = clean_source(data)  # the same redaction as the index: the viewer must not show a secret either

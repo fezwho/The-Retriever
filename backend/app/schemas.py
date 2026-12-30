@@ -1,7 +1,7 @@
 import re
 import uuid
 from datetime import datetime
-from typing import Literal
+from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
@@ -75,8 +75,45 @@ class FileContent(BaseModel):
     symbols: list[Symbol]
 
 
+class Graph(BaseModel):
+    files: list[FileEntry]
+    imports: list[tuple[str, str]]  # (importing file, imported file)
+
+
 class AskRequest(BaseModel):
     question: str = Field(min_length=3, max_length=500)
+
+
+IssueText = Annotated[str, Field(min_length=10, max_length=10_000)]
+
+
+class ImpactRequest(BaseModel):
+    text: IssueText
+
+
+class ImpactSymbol(BaseModel):
+    name: str
+    start_line: int
+    end_line: int
+
+
+class ImpactFile(BaseModel):
+    path: str
+    score: float
+    named: bool  # the text mentions this file itself
+    symbols: list[ImpactSymbol]
+    relevant: bool | None = None  # what a reviewer said, if anyone did
+
+
+class Impact(BaseModel):
+    source: list[ImpactFile]
+    other: list[ImpactFile]  # tests, docs and config
+
+
+class ImpactMark(BaseModel):
+    text: IssueText
+    path: str = Field(min_length=1, max_length=1000)
+    relevant: bool | None  # None takes a mark back
 
 
 class SearchRequest(BaseModel):

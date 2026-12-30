@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 
 import { ask, type AskEvent } from './api.ts'
+import { isTest, neighbours, overview } from './graph.ts'
 import { remarkCitations } from './remarkCitations.ts'
 import { parents, visibleRows } from './tree.ts'
 
@@ -49,4 +50,32 @@ test('the event stream survives cuts inside events and inside characters', async
       { type: 'error', data: { message: 'stop' } },
     ])
   }
+})
+
+test('the overview goes from files that use others to files others rely on, even with a circle', () => {
+  const entries = ['a', 'b', 'c', 'alone'].map((path) => ({ path, language: 'x' }))
+  const imports: [string, string][] = [['a', 'b'], ['a', 'c'], ['b', 'c'], ['c', 'b']]
+  const placed = overview(entries, imports, 80)
+  assert.deepEqual(placed.map((p) => p.path), ['a', 'b', 'c']) // a file without imports is not drawn
+  assert.ok(placed[0].x < placed[1].x && placed[1].x <= placed[2].x)
+  assert.equal(overview(entries, imports, 2).length, 2)
+})
+
+test('a file sits between its importers and its imports, and nothing overlaps', () => {
+  const imports: [string, string][] = [
+    ...Array.from({ length: 30 }, (_, i): [string, string] => [`user${i}`, 'x']),
+    ['x', 'used'],
+    ['x', 'user0'], // imports each other: drawn once
+  ]
+  const placed = neighbours('x', imports)
+  assert.equal(placed.length, 32)
+  assert.equal(new Set(placed.map((p) => `${p.x},${p.y}`)).size, 32)
+  assert.ok(placed.every((p) => (p.path.startsWith('user') ? p.x < 0 : p.path === 'x' ? p.x === 0 : p.x > 0)))
+})
+
+test('test files are recognized', () => {
+  assert.deepEqual(
+    ['tests/a.py', 'pkg/test_a.py', 'web/a.test.ts', 'httpx/_api.py', 'src/latest.py', 'contest/a.py'].map(isTest),
+    [true, true, true, false, false, false],
+  )
 })

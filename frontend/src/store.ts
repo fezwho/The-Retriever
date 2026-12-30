@@ -23,6 +23,9 @@ interface State {
   toggleTheme: () => void
   /** Conversations per repo. In memory only: they survive navigation, not a reload. */
   threads: Record<string, Exchange[]>
+  /** The issue text last searched in the impact view, per repo. */
+  issues: Record<string, string>
+  setIssue: (repoId: string, text: string) => void
   ask: (repoId: string, question: string) => Promise<void>
   stop: (repoId: string) => void
   clear: (repoId: string) => void
@@ -43,6 +46,9 @@ export const useStore = create<State>()((set, get) => ({
     }
     set({ theme })
   },
+
+  issues: {},
+  setIssue: (repoId, text) => set(({ issues }) => ({ issues: { ...issues, [repoId]: text } })),
 
   threads: {},
   ask: async (repoId, question) => {

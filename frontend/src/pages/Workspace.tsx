@@ -1,20 +1,29 @@
 import { useQuery } from '@tanstack/react-query'
 import { Search } from 'lucide-react'
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router'
 
 import { AskPanel } from '../components/AskPanel'
 import CodeViewer, { type LineRange } from '../components/CodeViewer'
 import { FileTree } from '../components/FileTree'
+import { ImpactView } from '../components/ImpactView'
 import { Palette } from '../components/Palette'
 import { Logo, Progress, ThemeToggle } from '../components/ui'
 import { api, type Repo } from '../lib/api'
 import { isBusy, useRepo } from '../lib/useRepo'
 
+const GraphView = lazy(() => import('../components/GraphView'))
+
 type Tab = 'files' | 'code' | 'ask'
+type View = 'code' | 'graph' | 'impact'
+const VIEWS: [View, string][] = [
+  ['code', 'Code'],
+  ['graph', 'Graph'],
+  ['impact', 'Impact'],
+]
 const TABS: [Tab, string][] = [
   ['files', 'Files'],
-  ['code', 'Code'],
+  ['code', 'Explore'],
   ['ask', 'Ask'],
 ]
 const MOD = navigator.platform.startsWith('Mac') ? '⌘' : 'Ctrl '
@@ -119,12 +128,23 @@ function Ready({ repo }: { repo: Repo }) {
   }, [])
 
   // the open file and lines live in the address, so a citation can be shared and Back works
-  const open = (path: string, start?: number, end?: number) => {
-    const next = new URLSearchParams({ file: path })
-    if (start && end) next.set('lines', `${start}-${end}`)
-    navigate(`?${next}`)
-    setTab('code')
-  }
+  const view = VIEWS.find(([name]) => name === params.get('view'))?.[0] ?? 'code'
+  const show = useCallback(
+    (view: View, path: string | null, lines?: string) => {
+      const next = new URLSearchParams()
+      if (view !== 'code') next.set('view', view)
+      if (path) next.set('file', path)
+      if (lines) next.set('lines', lines)
+      navigate(`?${next}`)
+      setTab('code')
+    },
+    [navigate],
+  )
+  const open = useCallback(
+    (path: string, start?: number, end?: number) => show('code', path, start && end ? `${start}-${end}` : undefined),
+    [show],
+  )
+  const focus = useCallback((path: string | null) => show('graph', path), [show])
 
   const pane = (name: Tab) => `${tab === name ? 'block' : 'hidden'} min-h-0 min-w-0 lg:block`
   return (
@@ -160,10 +180,37 @@ function Ready({ repo }: { repo: Repo }) {
               {files.error.message}
             </p>
           )}
-          {files.data && <FileTree files={files.data} selected={params.get('file')} onSelect={(path) => open(path)} />}
+          {files.data && <FileTree files={files.data} selected={params.get('file')} onSelect={view === 'graph' ? focus : open} />}
         </nav>
         <div className={pane('code')}>
-          <CodePane repo={repo} />
+          <div className="flex h-full min-h-0 flex-col">
+            <div className="flex h-10 shrink-0 items-end gap-4 border-b border-line px-4" role="group" aria-label="View">
+              {VIEWS.map(([name, label]) => (
+                <button
+                  key={name}
+                  type="button"
+                  aria-pressed={view === name}
+                  onClick={() => show(name, params.get('file'))}
+                  className={`-mb-px border-b-2 pb-2 text-[13px] ${
+                    view === name ? 'border-ink font-medium text-ink' : 'border-transparent text-muted hover:text-ink'
+                  }`}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+            <div className="min-h-0 flex-1">
+              <Suspense fallback={null}>
+                {view === 'graph' ? (
+                  <GraphView repo={repo} path={params.get('file')} onFocus={focus} onOpen={open} />
+                ) : view === 'impact' ? (
+                  <ImpactView repo={repo} onOpen={open} />
+                ) : (
+                  <CodePane repo={repo} />
+                )}
+              </Suspense>
+            </div>
+          </div>
         </div>
         <div className={`${pane('ask')} border-line bg-panel lg:border-l`}>
           <AskPanel repoId={repo.id} inputRef={question} onOpen={(p) => open(p.path, p.start_line, p.end_line)} />

@@ -54,3 +54,15 @@ async def test_files_are_unavailable_while_indexing(client, url):
         await s.execute(update(Repo).values(status="indexing"))
         await s.commit()
     assert (await client.get(url)).status_code == 409
+
+
+async def test_graph_covers_code_files_that_are_on_disk(client, url, tmp_path):
+    repo_id = url.split("/")[2]
+    (tmp_path / repo_id / "pkg" / "b.py").write_text("import pkg.a\nimport pkg.gone")
+    async with SessionLocal() as s:
+        rows = [{"repo_id": uuid.UUID(repo_id), "path": p, "hash": "x"} for p in ("pkg/b.py", "pkg/gone.py")]
+        await s.execute(insert(RepoFile), rows)
+        await s.commit()
+    body = (await client.get(f"/repos/{repo_id}/graph")).json()
+    assert [f["path"] for f in body["files"]] == ["pkg/a.py", "pkg/b.py"]  # no README, no missing file
+    assert body["imports"] == [["pkg/b.py", "pkg/a.py"]]

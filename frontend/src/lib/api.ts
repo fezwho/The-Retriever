@@ -36,6 +36,10 @@ export interface FileContent extends FileEntry {
   content: string
   symbols: CodeSymbol[]
 }
+export interface Graph {
+  files: FileEntry[]
+  imports: [from: string, to: string][]
+}
 export interface Hit {
   path: string
   symbol: string
@@ -48,6 +52,18 @@ export interface Passage extends Hit {
   n: number
   language: string
   url: string | null
+}
+
+export interface ImpactFile {
+  path: string
+  score: number
+  named: boolean
+  symbols: { name: string; start_line: number; end_line: number }[]
+  relevant: boolean | null
+}
+export interface Impact {
+  source: ImpactFile[]
+  other: ImpactFile[]
 }
 
 export class ApiError extends Error {
@@ -71,11 +87,11 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
     throw new ApiError(0, 'The server is not reachable.')
   })
   if (!res.ok) throw await failure(res)
-  return res.json()
+  return res.status === 204 ? (undefined as T) : res.json()
 }
 
-const post = (body: unknown, signal?: AbortSignal): RequestInit => ({
-  method: 'POST',
+const post = (body: unknown, signal?: AbortSignal, method = 'POST'): RequestInit => ({
+  method,
   headers: { 'Content-Type': 'application/json' },
   body: JSON.stringify(body),
   signal,
@@ -89,6 +105,10 @@ export const api = {
   files: (id: string) => request<FileEntry[]>(`/repos/${id}/files`),
   file: (id: string, path: string) =>
     request<FileContent>(`/repos/${id}/files/content?path=${encodeURIComponent(path)}`),
+  graph: (id: string) => request<Graph>(`/repos/${id}/graph`),
+  impact: (id: string, text: string) => request<Impact>(`/repos/${id}/impact`, post({ text })),
+  mark: (id: string, text: string, path: string, relevant: boolean | null) =>
+    request<void>(`/repos/${id}/impact/marks`, post({ text, path, relevant }, undefined, 'PUT')),
   search: (id: string, query: string, mode: SearchMode) =>
     request<Hit[]>(`/repos/${id}/search`, post({ query, mode, k: 15 })),
 }

@@ -139,3 +139,29 @@
     scroll-behavior: auto !important;
   }
 }
+
+.react-flow__controls {
+  display: flex;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+.react-flow__controls-button {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  background: var(--panel);
+}
+.react-flow__controls-button:hover {
+  background: var(--raised);
+}
+.react-flow__controls-button svg {
+  width: 11px;
+  fill: var(--muted);
+}
+.react-flow__attribution {
+  background: transparent;
+  color: var(--muted);
+  font-size: 10px;
+}

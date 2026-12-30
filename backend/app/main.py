@@ -4,7 +4,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 
 from app import codeindex
-from app.api import files, health, jobs, repos
+from app.api import files, graph, health, impact, jobs, repos
 from app.embedding import dense_dim
 
 
@@ -20,3 +20,5 @@ app.include_router(health.router)
 app.include_router(jobs.router)
 app.include_router(repos.router)
 app.include_router(files.router)
+app.include_router(graph.router)
+app.include_router(impact.router)
