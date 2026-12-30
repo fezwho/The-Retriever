@@ -126,7 +126,11 @@ async def ingest_repo(payload: dict, report) -> dict:
         await codeindex.ensure_collection()
         index = codeindex.RepoIndex(repo_id)
         await index.delete()  # re-indexing replaces the old version
+        # A batch is padded to its longest chunk, so batches of similar length waste far less work.
+        # Longest first: a chunk too big for memory fails in the first minute, not the last.
+        chunks.sort(key=lambda c: len(chunk_text(c)), reverse=True)
         texts = [chunk_text(c) for c in chunks]
+        total_chars, done_chars = sum(map(len, texts)), 0
         for i in range(0, len(chunks), BATCH):
             with timings.step("dense"):
                 dense = await asyncio.to_thread(embed_dense, texts[i : i + BATCH])
@@ -134,7 +138,8 @@ async def ingest_repo(payload: dict, report) -> dict:
                 sparse = await asyncio.to_thread(embed_sparse, texts[i : i + BATCH])
             with timings.step("upsert"):
                 await index.upsert(chunks[i : i + BATCH], dense, sparse)
-            await report(15 + int(84 * min(i + BATCH, len(chunks)) / len(chunks)))
+            done_chars += sum(map(len, texts[i : i + BATCH]))  # chunks differ in cost, so progress counts text
+            await report(15 + int(84 * done_chars / total_chars))
         stats |= {"commit": commit, "timings": timings.rounded()}
         log.info("indexed %s at %s: %s", payload["url"], commit[:12], stats["timings"])
         await mark(status="ready", stats=stats, indexed_at=datetime.now(UTC))

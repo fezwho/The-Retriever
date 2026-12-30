@@ -1,3 +1,5 @@
+import os
+
 from pydantic_settings import BaseSettings
 
 
@@ -7,6 +9,8 @@ class Settings(BaseSettings):
     chat_temperature: float = 0.0  # grounded QA wants low randomness; if you see repetition loops, try 0.1
     embed_model: str = "nomic-embed-text"
     code_embed_model: str = "jinaai/jina-embeddings-v2-base-code"
+
+    embed_threads: int = os.cpu_count() or 1  # all logical cores; the ONNX default uses physical cores only
 
     model_cache_dir: str = "data/models"
     code_collection: str = "code_chunks"

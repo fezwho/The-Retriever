@@ -15,6 +15,7 @@ def _dense_model() -> TextEmbedding:
     return TextEmbedding(
         model_name=settings.code_embed_model,
         cache_dir=settings.model_cache_dir,
+        threads=settings.embed_threads,
     )
 
 
