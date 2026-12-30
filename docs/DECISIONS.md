@@ -19,7 +19,24 @@ Append new entries at the top of the relevant section: decision, alternatives, e
 - 2B vs 4B local models tied on correctness (15/17). 4B gave exact-template refusals 9/9 vs 6/9 and no mixed answer-plus-refusal replies, at about +9 s per answer. Wrong answers on arithmetic and entity confusion happened with the right passage in the prompt, so they are generation failures, not retrieval failures.
 - A hand-written tool-calling agent on the 4B model was worse than the single-shot pipeline: correct 15/17 to 13/17, clean refusals 9/9 to 4/9, 6 mixed replies, latency 37 s to 54 s. Dropped as default. Revisit with a stronger hosted model as a measured bake-off (Phase 7).
 
+## Code retrieval
+- **Baseline on httpx (2026-12-31, commit e347fb5e93b9, n=120 commit subjects, file level).** Run `code-baseline`. One standard error is up to 4.6 points.
+
+  | mode | hit@1 | hit@3 | hit@10 | MRR@10 |
+  |---|---|---|---|---|
+  | dense | 0.408 | 0.742 | 0.917 | 0.582 |
+  | bm25 | 0.133 | 0.475 | 0.783 | 0.334 |
+  | hybrid | 0.358 | 0.633 | 0.933 | 0.537 |
+  | popular (ignores the query) | 0.317 | 0.567 | 0.850 | 0.483 |
+
+  "popular" always returns the files that are most often the answer. httpx is concentrated: `_client.py` or `_models.py` is part of most answers. BM25 loses to it and hybrid is within noise of it, so raw hit rates on this repo say little without that line.
+- **Error analysis.** `CHANGELOG.md` is the top BM25 hit for 68 of 120 queries, because it repeats the commit subjects. That is label leakage in the eval, not only a ranking fault. Counting source files only, hit@1 becomes dense 71, bm25 59, hybrid 76, popular 38 of 120.
+  Limit: this must not be reported as a gain from a file-type prior. Labels contain source files only, so ignoring docs and tests wins partly by construction. A prior needs the hand-verified set, including questions whose right answer is a test or a doc.
+
 ## Code ingestion
+- **Length-sorted batches, full run (2026-12-31).** httpx took 10m14s in total: clone 134 s, chunk 1.3 s, dense 474 s, sparse 1.3 s, upsert 2.8 s. Before: 22m40s and 24m57s. Limits: one run, on a laptop doing other light work, with a slow connection that explains the clone. The 5-minute target is not met.
+- **Threads do not matter here.** On real batches, 8 threads averaged 7.8 s (n=4) vs 8.6 s for the default (n=2), within noise. This corrects the 1.4x below, which came from one artificial shape.
+- **Incremental re-index by content hash.** Hashes of completely indexed files are kept in Postgres, dropped before any vector changes, and written in the same transaction as the ready status. Alternative: the hash in the Qdrant payload, rejected because a file's chunks are spread over many batches, so a crash could leave a partial file that looks complete. The hash covers the redacted text, the model and `INDEX_VERSION`, so changing any of them re-indexes. Limits: a crash loses the progress of that run, and the repo is not searchable while it re-indexes.
 - **Where ingest time goes (measured 2026-12-31, httpx, 1244 chunks, 4-core laptop CPU).** Dense embedding is about 99%: chunking 0.3 s, sparse 0.3 s, Qdrant upsert 1.0 s, dense about 17 min extrapolated. Main cause: batches are formed in file order and padded to their longest chunk, so the model processes 535,612 tokens for 231,512 real ones, and wide batches also cost more per token (908 tokens/s at 16x64, 483 at 16x512). Extrapolated from real batches: file order 16.7 min (4 of 78 batches), globally sorted by length 7.5 min (8 of 78). Vectors are unchanged (cosine above 0.99999). Using 8 threads instead of the default was about 1.4x faster on one shape (3 runs each).
   Limits: these are samples from throwaway scripts, not full runs. The two real ingests took 22m40s and 24m57s, so the sample underestimates a long run (heat or other load, not separated). CPU speed drifted about 25% between runs. Clone time was not measured. Each ingest now stores `stats.timings` and `stats.commit`, so the full-run numbers will come from there.
 - Chunk by symbol with tree-sitter (whole functions and methods, big classes split per method, a header chunk, an imports preamble, oversized bodies windowed). Fixed windows cut definitions and lose names and exact line ranges. Downside: tiny preamble chunks add some index noise.

@@ -35,6 +35,9 @@ uvicorn app.main:app --reload --reload-dir app
 python -m app.worker
 python -m pytest tests -q --ignore=tests\test_units.py
 ruff check . ; ruff format .
+python build_code_eval.py data\eval\httpx evals\code-httpx.jsonl <commit>
+python run_code_eval.py <repo_id> evals\code-httpx.jsonl <label>
+python compare_runs.py <label_a> <label_b> hybrid
 alembic revision --autogenerate -m "message"
 alembic upgrade head
 ```
@@ -53,10 +56,9 @@ Tests use database `retriever_test` and Qdrant collection `code_chunks_test` (se
 `app/agent.py`, `app/embeddings.py`, `app/ingestion.py`, `app/lexical.py`, `app/llm.py`, `app/rag.py`, `app/retrieval.py`, `app/vectorstore.py`, `app/legacy_main.py`, `tests/test_units.py`, and the root scripts in `backend/` (`answer_eval.py`, `run_eval.py`, `gate_check.py`, `latency_*.py`, `*_test.py` and similar). `app/rerank.py` is reusable. The frontend is still the v1 PDF chat UI and gets rebuilt in Phase 3.
 
 ## Current status (2026-12-31, confirm with git)
-- Phase 0 is written on branch `v2` but NOT closed: helpers in `.claude/`, compose stack with worker and one-shot migrations, ruff and pre-commit config, `.env.example`. 29 tests pass and API plus worker run by hand. Still open: build the image, see `docker compose up` come up healthy, run ruff once, install the hook, tag `phase-0`.
-- Phase 1 item 0 (job lease) is done and tested with two workers. Ingest stores `stats.timings` and `stats.commit`. Next: sort chunks by length before batching, then tune threads.
-- Ingest of `encode/httpx` took 22m40s, then 24m57s with a warm model cache (1244 chunks). Cause measured: dense embedding is about 99%, and over half of its tokens are padding (see `docs/DECISIONS.md`).
-- Not yet applied: length-sorted batches, `build_code_eval.py`, `run_code_eval.py` (specs in the roadmap, Phase 1).
+- Phase 0 is written on branch `v2` but NOT closed: helpers in `.claude/`, compose stack with worker and one-shot migrations, ruff and pre-commit config, `.env.example`. 53 tests pass. Still open: build the image, see `docker compose up` come up healthy, tag `phase-0`.
+- Phase 1 done so far: job lease, one active ingest per repo, step timings, length-sorted batches, incremental re-index, `build_code_eval.py`, `run_code_eval.py`, httpx baseline. Next: the hand-verified query set, then retrieval improvements, then a TypeScript repo.
+- Ingest of `encode/httpx`: 10m14s (was 22m40s), of which dense embedding is 7m54s. Target is under 5 minutes.
 - Known gaps: the v1 frontend is behind the compose profile `v1-ui` and cannot talk to the v2 API; root `README.md` still describes v1; model caches exist twice (`data/models` and `backend/data/models`, because paths are relative to where Python runs).
 - TypeScript chunking is only covered by a unit test. Run it on a real TS repo before trusting it.
 
