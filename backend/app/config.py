@@ -21,7 +21,7 @@ class Settings(BaseSettings):
     openrouter_api_key: str | None = None
     openrouter_model: str = ""
 
-    embed_dim: int = 768              # output size of nomic-embed-text
+    embed_dim: int = 768  # output size of nomic-embed-text
     qdrant_path: str = "data/qdrant"  # on-disk index folder, relative to where you run Python
     collection: str = "documents"
     top_k: int = 3

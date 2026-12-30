@@ -31,6 +31,7 @@ def redact(text: str) -> tuple[str, list[str]]:
         def repl(m):
             found.append(kind)
             return f"[REDACTED:{kind}]" + "\n" * m.group(0).count("\n")
+
         return repl
 
     for kind, rx in PATTERNS.items():

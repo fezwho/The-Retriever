@@ -31,6 +31,9 @@ async def test_search_never_crosses_repo_boundaries():
 
 def test_only_the_tenant_scoped_wrapper_queries_qdrant():
     allowed = {"codeindex.py", "vectorstore.py"}  # vectorstore.py is v1 code, deleted when we migrate
-    offenders = [p.name for p in Path("app").rglob("*.py")
-                 if p.name not in allowed and "query_points(" in p.read_text(encoding="utf-8")]
+    offenders = [
+        p.name
+        for p in Path("app").rglob("*.py")
+        if p.name not in allowed and "query_points(" in p.read_text(encoding="utf-8")
+    ]
     assert offenders == []

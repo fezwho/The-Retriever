@@ -26,9 +26,7 @@ class JobOut(BaseModel):
     finished_at: datetime | None
 
 
-GITHUB_URL = re.compile(
-    r"^https://github\.com/([A-Za-z0-9][A-Za-z0-9-]{0,38})/([A-Za-z0-9_.-]{1,100})(?:\.git)?/?$"
-)
+GITHUB_URL = re.compile(r"^https://github\.com/([A-Za-z0-9][A-Za-z0-9-]{0,38})/([A-Za-z0-9_.-]{1,100})(?:\.git)?/?$")
 
 
 class RepoCreate(BaseModel):

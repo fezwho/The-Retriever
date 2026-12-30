@@ -16,6 +16,6 @@ async def live():
 async def ready(session: AsyncSession = Depends(get_session)):
     try:
         await session.execute(text("SELECT 1"))
-    except Exception:
-        raise HTTPException(status_code=503, detail="database unavailable")  # alive but not ready for traffic
+    except Exception as exc:
+        raise HTTPException(status_code=503, detail="database unavailable") from exc  # alive but not ready for traffic
     return {"status": "ok", "database": "ok"}

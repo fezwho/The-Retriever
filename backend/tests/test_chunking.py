@@ -1,12 +1,11 @@
 from app.chunking import chunk_code
 from app.secretscan import redact
 
-PY = (
-    "import os\n\nX = 1\n\n\n"
-    "def top():\n    return 1\n\n\n"
-    "class A:\n    def m(self):\n        return 2\n"
+PY = "import os\n\nX = 1\n\n\ndef top():\n    return 1\n\n\nclass A:\n    def m(self):\n        return 2\n"
+TS = (
+    "export const add = (a: number, b: number) => a + b;\n\n"
+    "export function sub(a: number, b: number) {\n  return a - b;\n}\n"
 )
-TS = "export const add = (a: number, b: number) => a + b;\n\nexport function sub(a: number, b: number) {\n  return a - b;\n}\n"
 
 
 def test_python_symbols_and_lines():

@@ -16,7 +16,7 @@ def _get_model() -> TextCrossEncoder:
 
 def _rerank_sync(query: str, candidates: list[dict]) -> list[dict]:
     scores = list(_get_model().rerank(query, [c["text"] for c in candidates]))
-    ranked = sorted(zip(scores, candidates), key=lambda x: x[0], reverse=True)
+    ranked = sorted(zip(scores, candidates, strict=True), key=lambda x: x[0], reverse=True)
     return [{**c, "rerank_score": round(float(s), 3)} for s, c in ranked]
 
 
@@ -25,6 +25,7 @@ async def rerank(query: str, candidates: list[dict], top_n: int = 5) -> list[dic
         return []
     ranked = await asyncio.to_thread(_rerank_sync, query, candidates)  # CPU-bound, keep the loop free
     return ranked[:top_n]
+
 
 def warmup() -> None:
     _get_model()

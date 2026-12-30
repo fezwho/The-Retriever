@@ -35,10 +35,11 @@ CLAIM = text("""
 # Every later write names the attempt it belongs to. A new claim raises `attempts`, so a worker
 # that lost its job matches no row and cannot overwrite the new owner's progress or result.
 OWNED = "WHERE id = :id AND status = 'running' AND attempts = :attempt"
-RENEW = text(f"UPDATE jobs SET lease_until = now() + make_interval(secs => CAST(:lease AS double precision)) {OWNED}")
-REPORT = text(f"UPDATE jobs SET progress = :p {OWNED}")
+# S608: these are built from the constant above, and every value is a bound parameter
+RENEW = text(f"UPDATE jobs SET lease_until = now() + make_interval(secs => CAST(:lease AS double precision)) {OWNED}")  # noqa: S608
+REPORT = text(f"UPDATE jobs SET progress = :p {OWNED}")  # noqa: S608
 FINISH = text(f"""UPDATE jobs SET status = :st, error = :err, progress = :pr, lease_until = NULL,
-                  finished_at = CASE WHEN CAST(:fin AS boolean) THEN now() END {OWNED}""")
+                  finished_at = CASE WHEN CAST(:fin AS boolean) THEN now() END {OWNED}""")  # noqa: S608
 
 
 async def claim():
@@ -110,7 +111,7 @@ async def process(job) -> None:
 async def heartbeat(path: Path) -> None:
     """A separate task, so a long job still counts as alive but a blocked event loop does not."""
     while True:
-        path.touch()
+        path.touch()  # noqa: ASYNC240 - one tiny write; it should block when the loop is stuck
         await asyncio.sleep(HEARTBEAT_SECONDS)
 
 
@@ -119,7 +120,7 @@ async def main() -> None:
     if settings.worker_heartbeat_file:
         # keep the reference: asyncio only holds tasks weakly
         beat = asyncio.create_task(heartbeat(Path(settings.worker_heartbeat_file)))
-        beat.add_done_callback(lambda t: log.error("heartbeat stopped: %s", t.exception()) if not t.cancelled() else None)
+        beat.add_done_callback(lambda t: t.cancelled() or log.error("heartbeat stopped: %s", t.exception()))
     log.info("worker started")
     while True:
         row = await claim()

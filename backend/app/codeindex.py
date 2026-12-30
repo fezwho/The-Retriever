@@ -50,10 +50,18 @@ class RepoIndex:
             models.PointStruct(
                 id=str(uuid.uuid5(uuid.NAMESPACE_URL, f"{self.repo_id}:{c.path}:{c.start_line}:{c.kind}:{c.symbol}")),
                 vector={"dense": d, "bm25": models.SparseVector(indices=s[0], values=s[1])},
-                payload={"repo_id": self.repo_id, "path": c.path, "language": c.language, "kind": c.kind,
-                         "symbol": c.symbol, "start_line": c.start_line, "end_line": c.end_line, "text": c.text},
+                payload={
+                    "repo_id": self.repo_id,
+                    "path": c.path,
+                    "language": c.language,
+                    "kind": c.kind,
+                    "symbol": c.symbol,
+                    "start_line": c.start_line,
+                    "end_line": c.end_line,
+                    "text": c.text,
+                },
             )
-            for c, d, s in zip(chunks, dense, sparse)
+            for c, d, s in zip(chunks, dense, sparse, strict=True)
         ]
         await client().upsert(settings.code_collection, points=points, wait=True)
 
@@ -62,13 +70,15 @@ class RepoIndex:
         idx, val = await asyncio.to_thread(query_sparse, query)
         sparse_vec = models.SparseVector(indices=idx, values=val)
         if mode == "bm25":
-            res = await c.query_points(name, query=sparse_vec, using="bm25",
-                                       query_filter=self._filter, limit=k, with_payload=True)
+            res = await c.query_points(
+                name, query=sparse_vec, using="bm25", query_filter=self._filter, limit=k, with_payload=True
+            )
         else:
             dense_vec = await asyncio.to_thread(query_dense, query)
             if mode == "dense":
-                res = await c.query_points(name, query=dense_vec, using="dense",
-                                           query_filter=self._filter, limit=k, with_payload=True)
+                res = await c.query_points(
+                    name, query=dense_vec, using="dense", query_filter=self._filter, limit=k, with_payload=True
+                )
             else:
                 res = await c.query_points(
                     name,

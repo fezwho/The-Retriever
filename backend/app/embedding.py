@@ -50,10 +50,7 @@ def embed_dense(texts: list[str]) -> list[list[float]]:
 
 def embed_sparse(texts: list[str]) -> list[tuple[list[int], list[float]]]:
     expanded = [expand_identifiers(t) for t in texts]
-    return [
-        (s.indices.tolist(), s.values.tolist())
-        for s in _sparse_model().embed(expanded, batch_size=16)
-    ]
+    return [(s.indices.tolist(), s.values.tolist()) for s in _sparse_model().embed(expanded, batch_size=16)]
 
 
 def query_dense(q: str) -> list[float]:

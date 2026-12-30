@@ -11,12 +11,26 @@ LANGS = {
     "typescript": Language(tsts.language_typescript()),
     "tsx": Language(tsts.language_tsx()),
 }
-EXT = {".py": "python", ".js": "javascript", ".jsx": "javascript", ".mjs": "javascript",
-       ".ts": "typescript", ".tsx": "tsx"}
+EXT = {
+    ".py": "python",
+    ".js": "javascript",
+    ".jsx": "javascript",
+    ".mjs": "javascript",
+    ".ts": "typescript",
+    ".tsx": "tsx",
+}
 WRAPPERS = {"decorated_definition": "definition", "export_statement": "declaration"}
 CONTAINERS = {"class_definition", "class_declaration", "abstract_class_declaration"}
-DEFINITIONS = {"function_definition", "function_declaration", "method_definition", "lexical_declaration",
-               "interface_declaration", "type_alias_declaration", "enum_declaration", *CONTAINERS}
+DEFINITIONS = {
+    "function_definition",
+    "function_declaration",
+    "method_definition",
+    "lexical_declaration",
+    "interface_declaration",
+    "type_alias_declaration",
+    "enum_declaration",
+    *CONTAINERS,
+}
 MAX_CHARS = 2000
 
 
@@ -31,8 +45,15 @@ class CodeChunk:
     text: str
 
 
-def window_chunks(path: str, language: str, text: str, start_line: int = 1,
-                  symbol: str = "", kind: str = "window", overlap_lines: int = 5) -> list[CodeChunk]:
+def window_chunks(
+    path: str,
+    language: str,
+    text: str,
+    start_line: int = 1,
+    symbol: str = "",
+    kind: str = "window",
+    overlap_lines: int = 5,
+) -> list[CodeChunk]:
     lines = text.splitlines()
     chunks, i = [], 0
     while i < len(lines):
@@ -41,7 +62,9 @@ def window_chunks(path: str, language: str, text: str, start_line: int = 1,
             size += len(lines[j]) + 1
             j += 1
         j = max(j, i + 1)  # a single huge line still advances
-        chunks.append(CodeChunk(path, language, kind, symbol, start_line + i, start_line + j - 1, "\n".join(lines[i:j])))
+        chunks.append(
+            CodeChunk(path, language, kind, symbol, start_line + i, start_line + j - 1, "\n".join(lines[i:j]))
+        )
         if j >= len(lines):
             break
         i = max(j - overlap_lines, i + 1)
@@ -100,8 +123,17 @@ def chunk_code(path: str, source: str, language: str) -> list[CodeChunk]:
             body = inner.child_by_field_name("body")
             if inner.type in CONTAINERS and body is not None and outer.end_byte - outer.start_byte > MAX_CHARS:
                 header = src[outer.start_byte : body.start_byte].decode(errors="replace").strip()
-                out.append(CodeChunk(path, language, "class_header", symbol,
-                                     outer.start_point[0] + 1, body.start_point[0] + 1, header))
+                out.append(
+                    CodeChunk(
+                        path,
+                        language,
+                        "class_header",
+                        symbol,
+                        outer.start_point[0] + 1,
+                        body.start_point[0] + 1,
+                        header,
+                    )
+                )
                 walk(body, symbol + ".")  # a big class becomes one chunk per method
             else:
                 add(outer, inner.type, symbol)

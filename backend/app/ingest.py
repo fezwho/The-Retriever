@@ -7,7 +7,7 @@ import time
 import uuid
 from collections import defaultdict
 from contextlib import contextmanager
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 from sqlalchemy import update
@@ -46,34 +46,55 @@ def _force_remove(func, path, _exc):  # Windows marks .git files read-only, so r
     func(path)
 
 
-async def _clone(url: str, dest: Path) -> None:
+def _prepare(dest: Path) -> None:
     if dest.exists():
         shutil.rmtree(dest, onexc=_force_remove)
     dest.parent.mkdir(parents=True, exist_ok=True)
+
+
+def _size_mb(dest: Path) -> float:
+    return sum(f.stat().st_size for f in dest.rglob("*") if f.is_file()) / 1e6
+
+
+async def _clone(url: str, dest: Path) -> None:
+    # file work on thousands of files runs in threads: on the event loop it would delay lease renewals
+    await asyncio.to_thread(_prepare, dest)
     proc = await asyncio.create_subprocess_exec(  # an argument list, never a shell string
-        "git", "clone", "--depth", "1", "--single-branch", url, str(dest),
-        stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.PIPE,
+        "git",
+        "clone",
+        "--depth",
+        "1",
+        "--single-branch",
+        url,
+        str(dest),
+        stdout=asyncio.subprocess.PIPE,
+        stderr=asyncio.subprocess.PIPE,
         env={**os.environ, "GIT_TERMINAL_PROMPT": "0", "GIT_LFS_SKIP_SMUDGE": "1"},
     )
     try:
         _, err = await asyncio.wait_for(proc.communicate(), timeout=180)
-    except asyncio.TimeoutError:
-        raise RuntimeError("git clone timed out")
+    except TimeoutError:
+        raise RuntimeError("git clone timed out") from None
     finally:
         if proc.returncode is None:  # timed out, or this job was cancelled: don't leave git writing to dest
             proc.kill()
     if proc.returncode != 0:
         raise RuntimeError(f"git clone failed: {err.decode(errors='replace')[-300:]}")
-    size_mb = sum(f.stat().st_size for f in dest.rglob("*") if f.is_file()) / 1e6
+    size_mb = await asyncio.to_thread(_size_mb, dest)
     if size_mb > MAX_CLONE_MB:
-        shutil.rmtree(dest, onexc=_force_remove)
+        await asyncio.to_thread(shutil.rmtree, dest, onexc=_force_remove)
         raise RuntimeError(f"repository too large ({size_mb:.0f} MB)")
 
 
 async def _commit_sha(dest: Path) -> str:
     proc = await asyncio.create_subprocess_exec(
-        "git", "-C", str(dest), "rev-parse", "HEAD",
-        stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.DEVNULL,
+        "git",
+        "-C",
+        str(dest),
+        "rev-parse",
+        "HEAD",
+        stdout=asyncio.subprocess.PIPE,
+        stderr=asyncio.subprocess.DEVNULL,
     )
     out, _ = await proc.communicate()
     if proc.returncode != 0:
@@ -116,7 +137,7 @@ async def ingest_repo(payload: dict, report) -> dict:
             await report(15 + int(84 * min(i + BATCH, len(chunks)) / len(chunks)))
         stats |= {"commit": commit, "timings": timings.rounded()}
         log.info("indexed %s at %s: %s", payload["url"], commit[:12], stats["timings"])
-        await mark(status="ready", stats=stats, indexed_at=datetime.now(timezone.utc))
+        await mark(status="ready", stats=stats, indexed_at=datetime.now(UTC))
         return stats
     except Exception as exc:
         await mark(status="failed", error=str(exc)[:500])
