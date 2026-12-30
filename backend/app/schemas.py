@@ -57,6 +57,10 @@ class RepoOut(BaseModel):
     indexed_at: datetime | None
 
 
+class AskRequest(BaseModel):
+    question: str = Field(min_length=3, max_length=500)
+
+
 class SearchRequest(BaseModel):
     query: str = Field(min_length=1, max_length=500)
     mode: Literal["dense", "bm25", "hybrid"] = "hybrid"

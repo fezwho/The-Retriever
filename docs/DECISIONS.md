@@ -19,6 +19,12 @@ Append new entries at the top of the relevant section: decision, alternatives, e
 - 2B vs 4B local models tied on correctness (15/17). 4B gave exact-template refusals 9/9 vs 6/9 and no mixed answer-plus-refusal replies, at about +9 s per answer. Wrong answers on arithmetic and entity confusion happened with the right passage in the prompt, so they are generation failures, not retrieval failures.
 - A hand-written tool-calling agent on the 4B model was worse than the single-shot pipeline: correct 15/17 to 13/17, clean refusals 9/9 to 4/9, 6 mixed replies, latency 37 s to 54 s. Dropped as default. Revisit with a stronger hosted model as a measured bake-off (Phase 7).
 
+## Ask endpoint
+- **Citations are verified by code, not by a model.** An answer is replaced by a refusal when it has no citation, cites a passage that does not exist, or quotes a code block that is not verbatim in a cited passage (indentation aside). Inline names found in no passage are only a warning, because models write harmless variants. Limit: this proves the source exists and the quote is real, not that the sentence describes it correctly. Only an answer eval can measure that.
+- **Tokens stream as a draft** and `done` carries the verdict, because verification needs the full text. Alternative: hold the answer until it is checked, which gives up streaming.
+- **Citation styles are normalized.** gpt-oss-120b cites as fullwidth brackets, so correct answers were refused as uncited until live testing showed it. Any new model needs a live check.
+- **Relevance gate stays at -6.5 for code** (spot check, 25 questions on httpx): 12 answerable ones scored -0.74 or higher, 7 of 8 off-topic ones below -9, one at 0.77. 2 of 5 plausible but unanswerable ones scored below it. The prompt and the checks must catch the rest. Reranking 20 chunks takes about 2.4 s, the largest share of a 3 to 6 s answer. The reranker is trained on prose and prefers docs over code.
+
 ## Code retrieval
 - **Baseline on httpx (2026-12-31, commit e347fb5e93b9, n=120 commit subjects, file level).** Run `code-baseline`. One standard error is up to 4.6 points.
 

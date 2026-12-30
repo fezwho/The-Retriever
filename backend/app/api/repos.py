@@ -1,14 +1,17 @@
+import json
 import uuid
 
 from fastapi import APIRouter, Depends, HTTPException, Response
+from fastapi.responses import StreamingResponse
 from sqlalchemy import select
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app import codeindex
+from app import ask, codeindex
+from app.db import SessionLocal
 from app.deps import get_session
 from app.models import Job, Repo
-from app.schemas import RepoCreate, RepoOut, SearchRequest
+from app.schemas import AskRequest, RepoCreate, RepoOut, SearchRequest
 
 router = APIRouter(prefix="/repos", tags=["repos"])
 
@@ -58,3 +61,20 @@ async def search_repo(repo_id: uuid.UUID, body: SearchRequest, session: AsyncSes
     if repo.status != "ready":
         raise HTTPException(status_code=409, detail="repository is not indexed yet")
     return await codeindex.RepoIndex(str(repo.id)).search(body.query, body.mode, body.k)
+
+
+@router.post("/{repo_id}/ask")
+async def ask_repo(repo_id: uuid.UUID, body: AskRequest):
+    """Streams server-sent events: sources, provider, token, citations, done. Or error."""
+    async with SessionLocal() as session:  # closed before streaming: an answer must not hold a connection
+        repo = await session.get(Repo, repo_id)
+    if repo is None:
+        raise HTTPException(status_code=404, detail="repo not found")
+    if repo.status != "ready":
+        raise HTTPException(status_code=409, detail="repository is not indexed yet")
+
+    async def events():
+        async for event, data in ask.answer(str(repo.id), repo.url, repo.stats.get("commit"), body.question):
+            yield f"event: {event}\ndata: {json.dumps(data)}\n\n"
+
+    return StreamingResponse(events(), media_type="text/event-stream", headers={"Cache-Control": "no-cache"})

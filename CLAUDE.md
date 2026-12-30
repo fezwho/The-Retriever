@@ -44,10 +44,11 @@ alembic upgrade head
 Tests use database `retriever_test` and Qdrant collection `code_chunks_test` (set in `tests/conftest.py`). Create the database once with `docker compose exec postgres psql -U retriever -c "CREATE DATABASE retriever_test"`.
 
 ## Architecture (as built)
-- API `app/api/`: `/health/live`, `/health/ready`, `/jobs`, `/repos`, `/repos/{id}/search`. No auth yet, so keep the server on localhost.
+- API `app/api/`: `/health/live`, `/health/ready`, `/jobs`, `/repos`, `/repos/{id}/search`, `/repos/{id}/ask` (SSE). No auth yet, so keep the server on localhost.
 - Queue: Postgres table `jobs`, claimed with `FOR UPDATE SKIP LOCKED` and held by a renewed lease (at-least-once, so handlers must be idempotent). Handlers in `app/worker.py`: `noop`, `ingest_repo`.
 - Ingest `app/ingest.py`: allowlisted GitHub URL, `git clone --depth 1`, `app/repo_walk.py` skips symlinks, binaries, lockfiles and key files, redacts secrets BEFORE chunking (`app/secretscan.py`), tree-sitter symbol chunks (`app/chunking.py`, python/js/ts/tsx), then dense (jina code model) and BM25 sparse vectors into Qdrant collection `code_chunks`.
 - Retrieval `app/codeindex.py`: `RepoIndex(repo_id).search(query, mode, k)` with modes dense, bm25, hybrid (server-side RRF).
+- Ask `app/ask.py`: hybrid search, rerank, relevance gate, grounded prompt, then `app/citations.py` verifies every citation and quoted block or the answer becomes a refusal.
 - LLM `app/gateway.py`: own router over Groq, Gemini and OpenRouter (OpenAI-compatible), per-provider exponential cooldown, failover only before the first streamed token. Model IDs live in `backend/.env`.
 - Embeddings and reranking run locally (fastembed, cache in `data/models`).
 - Data: Postgres tables `jobs`, `repos` (Alembic migrations in `backend/migrations`).
@@ -56,7 +57,7 @@ Tests use database `retriever_test` and Qdrant collection `code_chunks_test` (se
 `app/agent.py`, `app/embeddings.py`, `app/ingestion.py`, `app/lexical.py`, `app/llm.py`, `app/rag.py`, `app/retrieval.py`, `app/vectorstore.py`, `app/legacy_main.py`, `tests/test_units.py`, and the root scripts in `backend/` (`answer_eval.py`, `run_eval.py`, `gate_check.py`, `latency_*.py`, `*_test.py` and similar). `app/rerank.py` is reusable. The frontend is still the v1 PDF chat UI and gets rebuilt in Phase 3.
 
 ## Current status (2026-12-31, confirm with git)
-- Phase 0 is written on branch `v2` but NOT closed: helpers in `.claude/`, compose stack with worker and one-shot migrations, ruff and pre-commit config, `.env.example`. 53 tests pass. Still open: build the image, see `docker compose up` come up healthy, tag `phase-0`.
+- Phase 0 is written on branch `v2` but NOT closed: helpers in `.claude/`, compose stack with worker and one-shot migrations, ruff and pre-commit config, `.env.example`. Phase 2 ask endpoint works live (answer eval still open). Still open: build the image, see `docker compose up` come up healthy, tag `phase-0`.
 - Phase 1 done so far: job lease, one active ingest per repo, step timings, length-sorted batches, incremental re-index, `build_code_eval.py`, `run_code_eval.py`, httpx baseline. Next: the hand-verified query set, then retrieval improvements, then a TypeScript repo.
 - Ingest of `encode/httpx`: 10m14s (was 22m40s), of which dense embedding is 7m54s. Target is under 5 minutes.
 - Known gaps: the v1 frontend is behind the compose profile `v1-ui` and cannot talk to the v2 API; root `README.md` still describes v1; model caches exist twice (`data/models` and `backend/data/models`, because paths are relative to where Python runs).

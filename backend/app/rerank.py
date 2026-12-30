@@ -10,7 +10,7 @@ _model: TextCrossEncoder | None = None
 def _get_model() -> TextCrossEncoder:
     global _model
     if _model is None:  # lazy load: the first call downloads the weights, so keep it off startup
-        _model = TextCrossEncoder(model_name=settings.rerank_model)
+        _model = TextCrossEncoder(model_name=settings.rerank_model, cache_dir=settings.model_cache_dir)
     return _model
 
 
