@@ -33,7 +33,7 @@ cd backend
 pip install -r requirements-dev.txt
 uvicorn app.main:app --reload --reload-dir app
 python -m app.worker
-npm --prefix ..\frontend run dev         # UI on http://127.0.0.1:5173, also: run test, run lint, run build
+npm --prefix ..\frontend run dev         # UI on http://127.0.0.1:5173, also: run test, run e2e, run lint, run build
 python -m pytest tests -q --ignore=tests\test_units.py
 ruff check . ; ruff format .
 python build_code_eval.py data\eval\httpx evals\code-httpx.jsonl <commit>
@@ -45,14 +45,15 @@ alembic upgrade head
 Tests use database `retriever_test` and Qdrant collection `code_chunks_test` (set in `tests/conftest.py`). Create the database once with `docker compose exec postgres psql -U retriever -c "CREATE DATABASE retriever_test"`.
 
 ## Architecture (as built)
-- API `app/api/`: `/health/live`, `/health/ready`, `/jobs`, `/repos`, `/repos/{id}/search`, `/repos/{id}/ask` (SSE). No auth yet, so keep the server on localhost.
+- API `app/api/`: `/health/live`, `/health/ready`, `/jobs`, `/repos`, `/repos/{id}/search`, `/repos/{id}/ask` (SSE), `/repos/{id}/files`, `/repos/{id}/graph`, `/repos/{id}/impact`. No auth yet, so keep the server on localhost.
 - Queue: Postgres table `jobs`, claimed with `FOR UPDATE SKIP LOCKED` and held by a renewed lease (at-least-once, so handlers must be idempotent). Handlers in `app/worker.py`: `noop`, `ingest_repo`.
 - Ingest `app/ingest.py`: allowlisted GitHub URL, `git clone --depth 1`, `app/repo_walk.py` skips symlinks, binaries, lockfiles and key files, redacts secrets BEFORE chunking (`app/secretscan.py`), tree-sitter symbol chunks (`app/chunking.py`, python/js/ts/tsx), then dense (jina code model) and BM25 sparse vectors into Qdrant collection `code_chunks`.
 - Retrieval `app/codeindex.py`: `RepoIndex(repo_id).search(query, mode, k)` with modes dense, bm25, hybrid (server-side RRF).
 - Ask `app/ask.py`: hybrid search, rerank, relevance gate, grounded prompt, then `app/citations.py` verifies every citation and quoted block or the answer becomes a refusal.
 - LLM `app/gateway.py`: own router over Groq, Gemini and OpenRouter (OpenAI-compatible), per-provider exponential cooldown, failover only before the first streamed token. Model IDs live in `backend/.env`.
 - Embeddings and reranking run locally (fastembed, cache in `data/models`).
-- Data: Postgres tables `jobs`, `repos` (Alembic migrations in `backend/migrations`).
+- Graph `app/imports.py`: tree-sitter imports resolved to files of the repo. Impact `app/impact.py`: hybrid search grouped by file, no LLM.
+- Data: Postgres tables `jobs`, `repos`, `repo_files`, `impact_reviews` (Alembic migrations in `backend/migrations`).
 
 ## Legacy v1 code (delete as it gets replaced)
 `app/agent.py`, `app/embeddings.py`, `app/ingestion.py`, `app/lexical.py`, `app/llm.py`, `app/rag.py`, `app/retrieval.py`, `app/vectorstore.py`, `app/legacy_main.py`, `tests/test_units.py`, and the root scripts in `backend/` (`answer_eval.py`, `run_eval.py`, `gate_check.py`, `latency_*.py`, `*_test.py` and similar). `app/rerank.py` is reusable.
@@ -61,7 +62,7 @@ Tests use database `retriever_test` and Qdrant collection `code_chunks_test` (se
 - Phase 0 done (tag `phase-0`): `docker compose up -d` brings up postgres, qdrant, a one-shot migration, the API and the worker, all healthy. The Phase 2 ask endpoint works live, inside Docker too (answer eval still open).
 - Phase 1 done so far: job lease, one active ingest per repo, step timings, length-sorted batches, incremental re-index, `build_code_eval.py`, `run_code_eval.py`, httpx baseline. Next: the hand-verified query set, then retrieval improvements, then a TypeScript repo.
 - Ingest of `encode/httpx`: 10m14s (was 22m40s), of which dense embedding is 7m54s. Target is under 5 minutes.
-- Phase 3 in progress: repo list, file explorer, Monaco viewer, streaming Ask with citation chips, search palette (Ctrl+K). Still open: import graph, impact view, Playwright smoke test.
+- Phase 3 features done: repo list, file explorer, Monaco viewer, streaming Ask with citation chips, search palette (Ctrl+K), import graph, impact view, Playwright smoke test. Not tagged yet: checkpoint and demo recording are open.
 - Known gaps: root `README.md` still describes v1; model caches exist twice (`data/models` and `backend/data/models`, because paths are relative to where Python runs).
 - TypeScript chunking is only covered by a unit test. Run it on a real TS repo before trusting it.
 

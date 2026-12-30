@@ -29,6 +29,21 @@ Append new entries at the top of the relevant section: decision, alternatives, e
 - **No shadcn/ui**, although the roadmap listed it: native `dialog`, `select` and `details` covered what was needed.
 - **Unit tests use Node's own runner**, so no test framework is added. Licenses: monaco-editor, @xyflow/react, TanStack Query and Virtual, zustand, react-router, react-markdown, tailwindcss are MIT, lucide-react ISC, Geist fonts OFL-1.1.
 
+## Import graph
+- **Computed on request from the clone and cached per index**, not stored: httpx takes 0.1 s (60 files, 122 edges). A table would need a migration and a re-index for every parser fix. Not measured on a repo with thousands of files.
+- **An import that could mean two files gives no edge.** Limits: `from httpx import Client` points at `httpx/__init__.py`, not at the file defining `Client`. JavaScript aliases (`@/x`) and workspace package names are not resolved, and dynamic imports only when the path is a literal.
+- **Overview layout: files that use others on the left, files others rely on to the right.** Ordering by import depth was tried first and failed: httpx files import each other in circles, which stretched it into one line. The overview draws the 80 most connected files at most.
+
+## Impact view
+- **Search only, no language model**: about 0.3 s, free, and the text of an issue never leaves the machine.
+- **Files are ranked by their best chunk in hybrid search.** Rule set beforehand: switch only for a net gain of 10 of 120 queries at hit@3. Source files only, httpx commits: hybrid best chunk 106, hybrid with summed ranks 104, dense best 103, dense summed 101. Moving files named in the text to the top changed hit@3 by 0 (hit@1 73 to 75), so they are labelled instead of promoted.
+- Limits of those numbers: the labels contain only source files, the queries are commit messages rather than issues, and it is one repo. They must not be quoted as accuracy on real issues.
+- **Tests, docs and config are listed apart**, since a changelog matches almost any issue text.
+- **Reviewer marks are stored with the text and the commit**, so they can become a real eval set later.
+
+## Smoke test
+- **Playwright answers the API calls itself**, so it needs no database, model or network. It proves the interface, not the backend, which has its own tests. Locally it uses the installed Edge, in CI it needs `npx playwright install chromium`. License Apache-2.0.
+
 ## Ask endpoint
 - **Citations are verified by code, not by a model.** An answer is replaced by a refusal when it has no citation, cites a passage that does not exist, or quotes a code block that is not verbatim in a cited passage (indentation aside). Inline names found in no passage are only a warning, because models write harmless variants. Limit: this proves the source exists and the quote is real, not that the sentence describes it correctly. Only an answer eval can measure that.
 - **Tokens stream as a draft** and `done` carries the verdict, because verification needs the full text. Alternative: hold the answer until it is checked, which gives up streaming.
