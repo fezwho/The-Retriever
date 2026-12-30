@@ -1,4 +1,21 @@
-.venv/
+# secrets
 .env
-data/
+.env.*
+!.env.example
+
+# python
+.venv/
+.venv-*/
 __pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+
+# node
+node_modules/
+
+# local data: model caches, cloned repos, vector files
+data/
+
+# personal Claude Code settings
+.claude/settings.local.json

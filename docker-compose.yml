@@ -10,6 +10,20 @@ services:
       interval: 5s
       timeout: 3s
       retries: 10
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: retriever
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-retriever_dev}
+      POSTGRES_DB: retriever
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+    ports:
+      - "127.0.0.1:5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U retriever"]
+      interval: 5s
+      retries: 10
   backend:
     build: ./backend
     environment:
@@ -17,12 +31,15 @@ services:
       OLLAMA_BASE_URL: http://host.docker.internal:11434
       CHAT_MODEL: ${CHAT_MODEL:-qwen3.5:4b}
       TOP_K: ${TOP_K:-3}
+      DATABASE_URL: postgresql://retriever:${POSTGRES_PASSWORD:-retriever_dev}@postgres:5432/retriever
     extra_hosts:
       - "host.docker.internal:host-gateway"
     volumes:
       - uploads:/app/data/uploads
     depends_on:
       qdrant:
+        condition: service_healthy
+      postgres:
         condition: service_healthy
   frontend:
     build: ./frontend
@@ -32,4 +49,5 @@ services:
       - backend
 volumes:
   qdrant_data:
+  pg_data:
   uploads:

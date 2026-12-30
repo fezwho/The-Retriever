@@ -1,0 +1,31 @@
+# Decision log
+
+Append new entries at the top of the relevant section: decision, alternatives, evidence, limits. Numbers below come from the planning phase and should be re-verified before they go in the README.
+
+## Domain and models
+- **Codebase context engine** chosen over contract review, a research-paper workspace, SEC filings and a MedGemma health assistant. It has free objective labels (git history), a strong React showcase, and real security problems. MedGemma was dropped for license, runtime and medical-validation risk.
+- **Docling dropped** for this domain: repos hold Markdown and code, not PDFs, and it adds heavy dependencies and ingest time.
+- **Hosted free LLMs through a self-built gateway** (Groq, Gemini, OpenRouter) instead of local Ollama: local generation on a 16 GB CPU machine took 15 to 30 s per answer. Caveat: free limits change often, so evals pin provider and model, and CI never calls them. Private repos stay on the local provider.
+
+## Retrieval (v1 evidence, PDF corpus of 9 papers, n about 30, noisy)
+- Hybrid (dense + BM25 with RRF) raised rank-1 hits from 22/30 to 26/30 over dense alone, but only once the corpus grew. On the small corpus the eval was saturated and could not separate the modes.
+- The cross-encoder reranker did not improve ordering (26/30 vs 26/30). It was kept as a relevance gate: noise topped out at -10.5, the lowest correct chunk was -1.63, gate set at -6.5. In-domain unanswerable questions scored up to +2.56, so a score gate cannot catch them. The prompt and answer checks must.
+- A fixed dense cosine threshold stopped working when the corpus changed (off-topic top score rose from 0.52 to 0.61). Gates need an automated check (`gate_check.py`).
+- Top-k 3 vs 5: prompt tokens 1167 to 778 (-33%), median latency -29% on the 4B local model, strict recall@3 equal to recall@5 (0.97). Across the golden set the context shrank 33.7%.
+- Three label errors were found in the golden set (wrong page, a mislabeled unanswerable question, a wrong answer string). Validators now check labels against the indexed text. Lesson: never compare runs across a label change.
+
+## Generation and agents (v1 evidence)
+- At temperature 0 with a fixed seed, runs are identical, so differences mean something. Sampling noise had been moving scores by 1 to 2 questions.
+- 2B vs 4B local models tied on correctness (15/17). 4B gave exact-template refusals 9/9 vs 6/9 and no mixed answer-plus-refusal replies, at about +9 s per answer. Wrong answers on arithmetic and entity confusion happened with the right passage in the prompt, so they are generation failures, not retrieval failures.
+- A hand-written tool-calling agent on the 4B model was worse than the single-shot pipeline: correct 15/17 to 13/17, clean refusals 9/9 to 4/9, 6 mixed replies, latency 37 s to 54 s. Dropped as default. Revisit with a stronger hosted model as a measured bake-off (Phase 7).
+
+## Code ingestion
+- Chunk by symbol with tree-sitter (whole functions and methods, big classes split per method, a header chunk, an imports preamble, oversized bodies windowed). Fixed windows cut definitions and lose names and exact line ranges. Downside: tiny preamble chunks add some index noise.
+- Secrets are redacted before chunking, preserving line counts so citations stay correct. The scanner is small (common formats plus entropy-checked assignments); a bake-off against gitleaks is a possible later experiment.
+- Untrusted repo handling: allowlisted GitHub URL pattern, argument-list git clone with a timeout and size cap, symlink, binary, lockfile and key-file skips, file count and size caps.
+- Identifier splitting before BM25 so "async client" can match `AsyncClient`.
+
+## Platform
+- **Postgres job queue** with `FOR UPDATE SKIP LOCKED`: no extra service, enqueue in the same transaction as the data, at-least-once delivery. Verified with two workers: every job claimed once, a failing job retried 3 times. Limits: polling latency, no retry backoff yet, no janitor for jobs stuck in `running` after repeated crashes.
+- **Tenant-safe vector access**: all Qdrant calls go through `RepoIndex`, which cannot be built without a repo_id, plus a test that fails if any other module calls `query_points`, plus a two-repo leakage test.
+- Qdrant native sparse vectors with server-side RRF replace the in-memory BM25 index, which broke with more than one replica.
