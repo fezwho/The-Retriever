@@ -1,7 +1,9 @@
+import hashlib
 import os
 from pathlib import Path
 
 from app.chunking import EXT, LANGS, CodeChunk, chunk_code, window_chunks
+from app.config import settings
 from app.secretscan import redact
 
 SKIP_DIRS = {
@@ -44,9 +46,17 @@ TEXT_EXT = set(EXT) | {
 }
 MAX_FILE_BYTES = 200_000
 MAX_FILES = 5000
+INDEX_VERSION = 1  # raise it when chunking or the embedded text changes, so every file is indexed again
 
 
-def chunk_repo(root: Path) -> tuple[list[CodeChunk], dict]:
+def file_hash(redacted: str) -> str:
+    """Hashes what gets indexed, not the raw file: new redaction rules or a new model also count as a change."""
+    return hashlib.sha256(f"{INDEX_VERSION}\0{settings.code_embed_model}\0{redacted}".encode()).hexdigest()
+
+
+def chunk_repo(root: Path) -> tuple[list[CodeChunk], dict[str, str], dict]:
+    """Returns the chunks, a hash per indexed file, and stats."""
+    hashes: dict[str, str] = {}
     chunks: list[CodeChunk] = []
     stats: dict = {"files": 0, "languages": {}, "redactions": {}, "skipped": {}}
 
@@ -79,6 +89,7 @@ def chunk_repo(root: Path) -> tuple[list[CodeChunk], dict]:
                 for kind in found:
                     stats["redactions"][kind] = stats["redactions"].get(kind, 0) + 1
                 rel = full.relative_to(root).as_posix()
+                hashes[rel] = file_hash(text)
                 language = EXT.get(ext) or ext.lstrip(".")
                 stats["files"] += 1
                 stats["languages"][language] = stats["languages"].get(language, 0) + 1
@@ -86,4 +97,4 @@ def chunk_repo(root: Path) -> tuple[list[CodeChunk], dict]:
                     chunk_code(rel, text, language) if language in LANGS else window_chunks(rel, language, text)
                 )
     stats["chunks"] = len(chunks)
-    return chunks, stats
+    return chunks, hashes, stats

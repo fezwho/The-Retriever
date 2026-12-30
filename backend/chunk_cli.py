@@ -4,7 +4,7 @@ from pathlib import Path
 
 from app.repo_walk import chunk_repo
 
-chunks, stats = chunk_repo(Path(sys.argv[1]))
+chunks, _, stats = chunk_repo(Path(sys.argv[1]))
 print(stats)
 sizes = sorted(len(c.text) for c in chunks)
 print(f"chunk chars: median {sizes[len(sizes) // 2]}, p95 {sizes[int(len(sizes) * 0.95)]}, max {sizes[-1]}")

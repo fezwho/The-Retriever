@@ -23,7 +23,7 @@ def migrate():
 @pytest_asyncio.fixture
 async def db():
     async with SessionLocal() as s:
-        await s.execute(text("TRUNCATE jobs, repos"))
+        await s.execute(text("TRUNCATE jobs, repos CASCADE"))
         await s.commit()
     yield
     await engine.dispose()  # each test has its own event loop, so drop pooled connections between tests

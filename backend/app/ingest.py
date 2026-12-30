@@ -10,13 +10,13 @@ from contextlib import contextmanager
 from datetime import UTC, datetime
 from pathlib import Path
 
-from sqlalchemy import update
+from sqlalchemy import delete, insert, select, update
 
 from app import codeindex
 from app.config import settings
 from app.db import SessionLocal
 from app.embedding import chunk_text, embed_dense, embed_sparse
-from app.models import Repo
+from app.models import Repo, RepoFile
 from app.repo_walk import chunk_repo
 
 log = logging.getLogger("ingest")
@@ -102,6 +102,21 @@ async def _commit_sha(dest: Path) -> str:
     return out.decode().strip()
 
 
+async def _start_diff(repo_id: uuid.UUID, hashes: dict[str, str]) -> set[str]:
+    """Returns the files already indexed with this exact content, and forgets every other file.
+
+    Forgetting comes before any vector changes, and files are recorded again only once all vectors
+    are written. So a crash in between means "index this file again", never "trust a partial file"."""
+    async with SessionLocal() as s:
+        rows = await s.execute(select(RepoFile.path, RepoFile.hash).where(RepoFile.repo_id == repo_id))
+        known = {path: digest for path, digest in rows}
+        unchanged = {path for path, digest in known.items() if hashes.get(path) == digest}
+        outdated = [path for path in known if path not in unchanged]
+        await s.execute(delete(RepoFile).where(RepoFile.repo_id == repo_id, RepoFile.path.in_(outdated)))
+        await s.commit()
+    return unchanged
+
+
 async def ingest_repo(payload: dict, report) -> dict:
     repo_id = payload["repo_id"]
 
@@ -120,12 +135,15 @@ async def ingest_repo(payload: dict, report) -> dict:
             commit = await _commit_sha(dest)
         await report(15)
         with timings.step("chunk"):
-            chunks, stats = await asyncio.to_thread(chunk_repo, dest)
+            chunks, hashes, stats = await asyncio.to_thread(chunk_repo, dest)
         if not chunks:
             raise RuntimeError("no indexable files found")
         await codeindex.ensure_collection()
         index = codeindex.RepoIndex(repo_id)
-        await index.delete()  # re-indexing replaces the old version
+        unchanged = await _start_diff(uuid.UUID(repo_id), hashes)
+        await index.delete_except(sorted(unchanged))
+        chunks = [c for c in chunks if c.path not in unchanged]
+        stats |= {"files_embedded": len(hashes) - len(unchanged), "files_reused": len(unchanged)}
         # A batch is padded to its longest chunk, so batches of similar length waste far less work.
         # Longest first: a chunk too big for memory fails in the first minute, not the last.
         chunks.sort(key=lambda c: len(chunk_text(c)), reverse=True)
@@ -142,7 +160,20 @@ async def ingest_repo(payload: dict, report) -> dict:
             await report(15 + int(84 * done_chars / total_chars))
         stats |= {"commit": commit, "timings": timings.rounded()}
         log.info("indexed %s at %s: %s", payload["url"], commit[:12], stats["timings"])
-        await mark(status="ready", stats=stats, indexed_at=datetime.now(UTC))
+        new_files = [
+            {"repo_id": uuid.UUID(repo_id), "path": path, "hash": digest}
+            for path, digest in hashes.items()
+            if path not in unchanged
+        ]
+        async with SessionLocal() as s:  # the files and the status appear together, or not at all
+            if new_files:
+                await s.execute(insert(RepoFile), new_files)
+            await s.execute(
+                update(Repo)
+                .where(Repo.id == uuid.UUID(repo_id))
+                .values(status="ready", stats=stats, indexed_at=datetime.now(UTC))
+            )
+            await s.commit()
         return stats
     except Exception as exc:
         await mark(status="failed", error=str(exc)[:500])

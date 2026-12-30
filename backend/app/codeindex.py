@@ -45,6 +45,14 @@ class RepoIndex:
     async def delete(self) -> None:
         await client().delete(settings.code_collection, points_selector=models.FilterSelector(filter=self._filter))
 
+    async def delete_except(self, keep: list[str]) -> None:
+        """Drops every file not listed. Naming what stays also clears leftovers of an interrupted ingest."""
+        outdated = models.Filter(
+            must=self._filter.must,
+            must_not=[models.FieldCondition(key="path", match=models.MatchAny(any=keep))] if keep else None,
+        )
+        await client().delete(settings.code_collection, points_selector=models.FilterSelector(filter=outdated))
+
     async def upsert(self, chunks: list[CodeChunk], dense, sparse) -> None:
         points = [
             models.PointStruct(
