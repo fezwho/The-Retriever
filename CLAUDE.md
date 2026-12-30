@@ -53,10 +53,10 @@ Tests use database `retriever_test` and Qdrant collection `code_chunks_test` (se
 `app/agent.py`, `app/embeddings.py`, `app/ingestion.py`, `app/lexical.py`, `app/llm.py`, `app/rag.py`, `app/retrieval.py`, `app/vectorstore.py`, `app/legacy_main.py`, `tests/test_units.py`, and the root scripts in `backend/` (`answer_eval.py`, `run_eval.py`, `gate_check.py`, `latency_*.py`, `*_test.py` and similar). `app/rerank.py` is reusable. The frontend is still the v1 PDF chat UI and gets rebuilt in Phase 3.
 
 ## Current status (2026-12-31, confirm with git)
-- Phase 0 is written on branch `v2` but NOT closed: helpers in `.claude/`, compose stack with worker and one-shot migrations, ruff and pre-commit config, `.env.example`. 28 tests pass and API plus worker run by hand. Still open: build the image, see `docker compose up` come up healthy, run ruff once, install the hook, tag `phase-0`.
-- Phase 1 item 0 (job lease) is done and tested with two workers. Next: ingest timing instrumentation.
-- Ingest of `encode/httpx` took 22m40s, then 24m57s with a warm model cache (1244 chunks). Cause not yet measured. Not the download.
-- Not yet applied: ingest timing instrumentation, length-sorted batches, storing the commit SHA, `build_code_eval.py`, `run_code_eval.py` (specs in the roadmap, Phase 1).
+- Phase 0 is written on branch `v2` but NOT closed: helpers in `.claude/`, compose stack with worker and one-shot migrations, ruff and pre-commit config, `.env.example`. 29 tests pass and API plus worker run by hand. Still open: build the image, see `docker compose up` come up healthy, run ruff once, install the hook, tag `phase-0`.
+- Phase 1 item 0 (job lease) is done and tested with two workers. Ingest stores `stats.timings` and `stats.commit`. Next: sort chunks by length before batching, then tune threads.
+- Ingest of `encode/httpx` took 22m40s, then 24m57s with a warm model cache (1244 chunks). Cause measured: dense embedding is about 99%, and over half of its tokens are padding (see `docs/DECISIONS.md`).
+- Not yet applied: length-sorted batches, `build_code_eval.py`, `run_code_eval.py` (specs in the roadmap, Phase 1).
 - Known gaps: registering a repo twice can run two ingests at once, and a worker dying on the last attempt leaves the job `running` (roadmap, Phase 1 item 0); the v1 frontend is behind the compose profile `v1-ui` and cannot talk to the v2 API; root `README.md` still describes v1; model caches exist twice (`data/models` and `backend/data/models`, because paths are relative to where Python runs).
 - TypeScript chunking is only covered by a unit test. Run it on a real TS repo before trusting it.
 

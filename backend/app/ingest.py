@@ -3,7 +3,10 @@ import logging
 import os
 import shutil
 import stat
+import time
 import uuid
+from collections import defaultdict
+from contextlib import contextmanager
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -18,6 +21,24 @@ from app.repo_walk import chunk_repo
 
 log = logging.getLogger("ingest")
 BATCH, MAX_CLONE_MB = 64, 300
+
+
+class Timings:
+    """Adds up wall-clock seconds per named step."""
+
+    def __init__(self) -> None:
+        self.seconds: dict[str, float] = defaultdict(float)
+
+    @contextmanager
+    def step(self, name: str):
+        start = time.perf_counter()
+        try:
+            yield
+        finally:
+            self.seconds[name] += time.perf_counter() - start
+
+    def rounded(self) -> dict[str, float]:
+        return {name: round(s, 2) for name, s in self.seconds.items()}
 
 
 def _force_remove(func, path, _exc):  # Windows marks .git files read-only, so rmtree needs this
@@ -49,6 +70,17 @@ async def _clone(url: str, dest: Path) -> None:
         raise RuntimeError(f"repository too large ({size_mb:.0f} MB)")
 
 
+async def _commit_sha(dest: Path) -> str:
+    proc = await asyncio.create_subprocess_exec(
+        "git", "-C", str(dest), "rev-parse", "HEAD",
+        stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.DEVNULL,
+    )
+    out, _ = await proc.communicate()
+    if proc.returncode != 0:
+        raise RuntimeError("could not read the cloned commit")
+    return out.decode().strip()
+
+
 async def ingest_repo(payload: dict, report) -> dict:
     repo_id = payload["repo_id"]
 
@@ -57,13 +89,17 @@ async def ingest_repo(payload: dict, report) -> dict:
             await s.execute(update(Repo).where(Repo.id == uuid.UUID(repo_id)).values(**values))
             await s.commit()
 
+    timings = Timings()
     try:
         await mark(status="indexing", error=None)
         dest = Path(settings.repos_dir) / repo_id
         await report(5)
-        await _clone(payload["url"], dest)
+        with timings.step("clone"):
+            await _clone(payload["url"], dest)
+            commit = await _commit_sha(dest)
         await report(15)
-        chunks, stats = await asyncio.to_thread(chunk_repo, dest)
+        with timings.step("chunk"):
+            chunks, stats = await asyncio.to_thread(chunk_repo, dest)
         if not chunks:
             raise RuntimeError("no indexable files found")
         await codeindex.ensure_collection()
@@ -71,10 +107,15 @@ async def ingest_repo(payload: dict, report) -> dict:
         await index.delete()  # re-indexing replaces the old version
         texts = [chunk_text(c) for c in chunks]
         for i in range(0, len(chunks), BATCH):
-            dense = await asyncio.to_thread(embed_dense, texts[i : i + BATCH])
-            sparse = await asyncio.to_thread(embed_sparse, texts[i : i + BATCH])
-            await index.upsert(chunks[i : i + BATCH], dense, sparse)
+            with timings.step("dense"):
+                dense = await asyncio.to_thread(embed_dense, texts[i : i + BATCH])
+            with timings.step("sparse"):
+                sparse = await asyncio.to_thread(embed_sparse, texts[i : i + BATCH])
+            with timings.step("upsert"):
+                await index.upsert(chunks[i : i + BATCH], dense, sparse)
             await report(15 + int(84 * min(i + BATCH, len(chunks)) / len(chunks)))
+        stats |= {"commit": commit, "timings": timings.rounded()}
+        log.info("indexed %s at %s: %s", payload["url"], commit[:12], stats["timings"])
         await mark(status="ready", stats=stats, indexed_at=datetime.now(timezone.utc))
         return stats
     except Exception as exc:
