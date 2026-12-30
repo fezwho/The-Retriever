@@ -24,9 +24,7 @@ Target: about 3 weeks of focused work. Each phase ends demoable, tested, tagged 
 - Done when: clean `git status`, `docker compose up` brings up postgres, qdrant, backend, worker.
 
 ## Phase 1: Ingest speed and a real retrieval eval (2 to 3 days)
-0. Done: job lease, so a long ingest is not claimed by a second worker (see `docs/DECISIONS.md`). Two related queue gaps remain, fix them with the incremental re-index:
-   - Registering the same repo twice queues two ingest jobs, which two workers can run at the same time on the same clone folder.
-   - A worker that dies on the third and last attempt leaves its job `running` and its repo `indexing` forever.
+0. Done: job lease, one active ingest per repo, and failing jobs whose worker died on the last attempt (see `docs/DECISIONS.md`).
 1. Instrument ingest: time clone, chunk, dense, sparse, upsert; store `stats.timings` and `stats.commit` on the repo row. Sort chunks by length before batching. The model download is not the main cause: a second httpx run with a warm cache took 24m57s vs 22m40s. Look at CPU-bound batching first, and tune ONNX threads. Target: httpx under 5 minutes.
 2. Incremental re-index: hash each file, re-embed only files whose hash changed, delete vectors of removed files.
 3. Eval from git history, no hand labels:

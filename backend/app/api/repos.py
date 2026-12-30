@@ -2,6 +2,7 @@ import uuid
 
 from fastapi import APIRouter, Depends, HTTPException, Response
 from sqlalchemy import select
+from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app import codeindex
@@ -15,13 +16,19 @@ router = APIRouter(prefix="/repos", tags=["repos"])
 @router.post("", response_model=RepoOut, status_code=201)
 async def register_repo(body: RepoCreate, response: Response, session: AsyncSession = Depends(get_session)):
     owner, name = body.url.removeprefix("https://github.com/").split("/")
-    repo = await session.scalar(select(Repo).where(Repo.url == body.url))
-    if repo is None:
-        repo = Repo(url=body.url, owner=owner, name=name)
-        session.add(repo)
-        await session.flush()  # assigns repo.id without committing
-    else:
-        response.status_code = 200  # registering again just re-indexes
+    # Insert-or-find, then lock the row: two requests for one repo take turns instead of both queueing an ingest.
+    created = await session.scalar(
+        insert(Repo)
+        .values(url=body.url, owner=owner, name=name, status="queued", stats={})
+        .on_conflict_do_nothing(index_elements=[Repo.url])
+        .returning(Repo.id)
+    )
+    repo = await session.scalar(select(Repo).where(Repo.url == body.url).with_for_update())
+    if created is None:
+        response.status_code = 200
+        current = await session.get(Job, repo.job_id) if repo.job_id else None
+        if current and current.status in ("queued", "running"):
+            return repo  # an ingest is already on its way; two at once would share one clone folder
     job = Job(kind="ingest_repo", payload={"repo_id": str(repo.id), "url": repo.url})
     session.add(job)
     await session.flush()

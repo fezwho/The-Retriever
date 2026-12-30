@@ -5,7 +5,7 @@ import pytest
 from app import worker
 from app.config import settings
 from app.db import SessionLocal
-from app.models import Job
+from app.models import Job, Repo
 
 LEASE = 0.8
 
@@ -100,3 +100,18 @@ async def test_a_failing_job_is_retried_then_fails(handler):
     assert await worker.claim() is None
     failed = await load(job)
     assert (failed.status, failed.attempts) == ("failed", 3) and "no luck" in failed.error
+
+
+async def test_a_worker_dying_on_the_last_attempt_fails_the_job_and_its_repo(handler):
+    job = await enqueue()
+    async with SessionLocal() as s:
+        repo = Repo(url="https://github.com/test/dead", owner="test", name="dead", status="indexing", job_id=job.id)
+        s.add(repo)
+        await s.commit()
+    for _ in range(worker.MAX_ATTEMPTS):
+        assert (await worker.claim()).id == job.id
+        await asyncio.sleep(LEASE + 0.2)
+    assert await worker.claim() is None
+    async with SessionLocal() as s:
+        repo = await s.get(Repo, repo.id)
+    assert ((await load(job)).status, repo.status, repo.error) == ("failed", "failed", "the worker stopped responding")

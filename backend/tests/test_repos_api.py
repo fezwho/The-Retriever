@@ -1,4 +1,12 @@
+import asyncio
+
 import pytest
+from sqlalchemy import update
+
+from app.db import SessionLocal
+from app.models import Job
+
+HTTPX = "https://github.com/encode/httpx"
 
 BAD_URLS = [
     "http://github.com/a/b",
@@ -25,11 +33,29 @@ async def test_register_creates_repo_and_job_together(client):
     assert job["kind"] == "ingest_repo" and job["payload"]["repo_id"] == repo["id"]
 
 
-async def test_registering_twice_reindexes_the_same_repo(client):
-    first = (await client.post("/repos", json={"url": "https://github.com/encode/httpx"})).json()
-    r = await client.post("/repos", json={"url": "https://github.com/encode/httpx"})
+async def test_registering_again_joins_the_ingest_already_queued(client):
+    first = (await client.post("/repos", json={"url": HTTPX})).json()
+    r = await client.post("/repos", json={"url": HTTPX})
     assert r.status_code == 200
-    assert r.json()["id"] == first["id"] and r.json()["job_id"] != first["job_id"]
+    assert (r.json()["id"], r.json()["job_id"]) == (first["id"], first["job_id"])
+
+
+@pytest.mark.parametrize("finished", ["done", "failed"])
+async def test_registering_after_the_ingest_ended_reindexes(client, finished):
+    first = (await client.post("/repos", json={"url": HTTPX})).json()
+    async with SessionLocal() as s:
+        await s.execute(update(Job).values(status=finished))
+        await s.commit()
+    again = (await client.post("/repos", json={"url": HTTPX})).json()
+    assert again["id"] == first["id"] and again["job_id"] != first["job_id"]
+    assert again["status"] == "queued"
+
+
+async def test_simultaneous_requests_queue_one_ingest(client):
+    replies = await asyncio.gather(*(client.post("/repos", json={"url": HTTPX}) for _ in range(8)))
+    assert sorted(r.status_code for r in replies) == [200] * 7 + [201]
+    assert len({r.json()["job_id"] for r in replies}) == 1
+    assert len((await client.get("/jobs")).json()) == 1
 
 
 async def test_search_requires_an_indexed_repo(client):

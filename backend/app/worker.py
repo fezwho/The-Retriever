@@ -32,6 +32,16 @@ CLAIM = text("""
     RETURNING id, kind, payload, attempts
 """)
 
+# A worker that dies on the last attempt leaves a job nobody may claim. Close it, and its repo with it.
+FAIL_DEAD = text("""
+    WITH dead AS (
+        UPDATE jobs SET status = 'failed', progress = 0, lease_until = NULL, finished_at = now(), error = :err
+        WHERE status = 'running' AND attempts >= :max AND lease_until < now()
+        RETURNING id
+    )
+    UPDATE repos SET status = 'failed', error = :err WHERE job_id IN (SELECT id FROM dead)
+""")
+
 # Every later write names the attempt it belongs to. A new claim raises `attempts`, so a worker
 # that lost its job matches no row and cannot overwrite the new owner's progress or result.
 OWNED = "WHERE id = :id AND status = 'running' AND attempts = :attempt"
@@ -44,6 +54,7 @@ FINISH = text(f"""UPDATE jobs SET status = :st, error = :err, progress = :pr, le
 
 async def claim():
     async with SessionLocal() as s:
+        await s.execute(FAIL_DEAD, {"max": MAX_ATTEMPTS, "err": "the worker stopped responding"})
         row = (await s.execute(CLAIM, {"max": MAX_ATTEMPTS, "lease": settings.job_lease_seconds})).first()
         await s.commit()
     return row
