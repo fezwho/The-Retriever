@@ -57,7 +57,7 @@ Tests use database `retriever_test` and Qdrant collection `code_chunks_test` (se
 `app/agent.py`, `app/embeddings.py`, `app/ingestion.py`, `app/lexical.py`, `app/llm.py`, `app/rag.py`, `app/retrieval.py`, `app/vectorstore.py`, `app/legacy_main.py`, `tests/test_units.py`, and the root scripts in `backend/` (`answer_eval.py`, `run_eval.py`, `gate_check.py`, `latency_*.py`, `*_test.py` and similar). `app/rerank.py` is reusable. The frontend is still the v1 PDF chat UI and gets rebuilt in Phase 3.
 
 ## Current status (2026-12-31, confirm with git)
-- Phase 0 is written on branch `v2` but NOT closed: helpers in `.claude/`, compose stack with worker and one-shot migrations, ruff and pre-commit config, `.env.example`. Phase 2 ask endpoint works live (answer eval still open). Still open: build the image, see `docker compose up` come up healthy, tag `phase-0`.
+- Phase 0 done (tag `phase-0`): `docker compose up -d` brings up postgres, qdrant, a one-shot migration, the API and the worker, all healthy. The Phase 2 ask endpoint works live, inside Docker too (answer eval still open).
 - Phase 1 done so far: job lease, one active ingest per repo, step timings, length-sorted batches, incremental re-index, `build_code_eval.py`, `run_code_eval.py`, httpx baseline. Next: the hand-verified query set, then retrieval improvements, then a TypeScript repo.
 - Ingest of `encode/httpx`: 10m14s (was 22m40s), of which dense embedding is 7m54s. Target is under 5 minutes.
 - Known gaps: the v1 frontend is behind the compose profile `v1-ui` and cannot talk to the v2 API; root `README.md` still describes v1; model caches exist twice (`data/models` and `backend/data/models`, because paths are relative to where Python runs).

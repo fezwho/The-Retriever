@@ -1,4 +1,5 @@
 from app.chunking import chunk_code
+from app.repo_walk import chunk_repo
 from app.secretscan import redact
 
 PY = "import os\n\nX = 1\n\n\ndef top():\n    return 1\n\n\nclass A:\n    def m(self):\n        return 2\n"
@@ -41,3 +42,13 @@ def test_generic_secret_flagged_but_placeholder_is_not():
     assert found == ["generic_assignment"]
     _, found = redact('api_key = "xxxxxxxxxxxxxxxxxxxx"')
     assert found == []
+
+
+def test_line_endings_do_not_change_hashes_or_chunks(tmp_path):
+    results = []
+    for name, ending in (("unix", "\n"), ("windows", "\r\n")):
+        root = tmp_path / name
+        root.mkdir()
+        (root / "a.py").write_bytes(PY.replace("\n", ending).encode())
+        results.append(chunk_repo(root)[:2])
+    assert results[0] == results[1]

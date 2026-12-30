@@ -85,7 +85,9 @@ def chunk_repo(root: Path) -> tuple[list[CodeChunk], dict[str, str], dict]:
                 if b"\x00" in data:
                     skip("binary")
                     continue
-                text, found = redact(data.decode("utf-8", errors="replace"))  # redact BEFORE chunking
+                # git on Windows checks files out with CRLF: without this, every hash depends on the platform
+                source = data.decode("utf-8", errors="replace").replace("\r\n", "\n")
+                text, found = redact(source)  # redact BEFORE chunking
                 for kind in found:
                     stats["redactions"][kind] = stats["redactions"].get(kind, 0) + 1
                 rel = full.relative_to(root).as_posix()
