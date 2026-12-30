@@ -90,14 +90,14 @@ services:
       retries: 3
       start_period: 30s
 
-  # Still the v1 PDF chat UI, which calls endpoints v2 no longer has. Rebuilt in Phase 3.
   frontend:
-    profiles: ["v1-ui"]
     build: ./frontend
     ports:
       - "127.0.0.1:8080:80"
     depends_on:
-      - backend
+      backend:
+        condition: service_healthy
+        restart: true  # nginx looks the backend's address up once, at start
 
 volumes:
   qdrant_data:

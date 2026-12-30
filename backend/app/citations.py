@@ -38,6 +38,10 @@ def _contains(passage: str, snippet: str) -> bool:
     return any(have[i : i + len(want)] == want for i in range(len(have) - len(want) + 1))
 
 
+def _squash(text: str) -> str:
+    return "".join(text.split())
+
+
 def verify(answer: str, passages: list[str], paths: list[str] | None = None) -> Verdict:
     """`passages` is what the model saw; passage number n is passages[n - 1], from file paths[n - 1]."""
     verdict = Verdict()
@@ -58,6 +62,7 @@ def verify(answer: str, passages: list[str], paths: list[str] | None = None) -> 
     for block in blocks:
         if _lines(block) and not any(_contains(passages[n - 1], block) for n in verdict.cited):
             verdict.problems.append("quotes code that is not in a cited passage")
-    everything = "\n".join([*passages, *(paths or [])])
-    verdict.unsupported = [s for s in dict.fromkeys(spans) if s.strip() and s.strip() not in everything]
+    # whitespace is ignored here, since a call wrapped over several lines gets quoted on one
+    everything = "\n".join(_squash(source) for source in [*passages, *(paths or [])])
+    verdict.unsupported = [s for s in dict.fromkeys(spans) if _squash(s) not in everything]
     return verdict

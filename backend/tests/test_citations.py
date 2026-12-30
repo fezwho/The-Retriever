@@ -56,3 +56,9 @@ def test_other_citation_styles_are_normalized():
 
 def test_a_file_path_is_not_an_unknown_name():
     assert verify("Defined in `app/x.py` [1].", PASSAGES, ["app/x.py", "app/y.py"]).unsupported == []
+
+
+def test_a_call_wrapped_over_lines_is_not_an_unknown_name():
+    passage = "x = self._build(\n    request, self._last\n)"
+    assert verify("Calls `_build(request, self._last)` [1].", [passage]).unsupported == []
+    assert verify("Calls `_build(response)` [1].", [passage]).unsupported == ["_build(response)"]

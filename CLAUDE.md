@@ -26,13 +26,14 @@ This repo is also the owner's flagship portfolio project for full stack AI engin
 
 ## Commands (PowerShell)
 ```
-docker compose up -d                    # whole stack, API on http://localhost:8000/docs
+docker compose up -d                    # whole stack, UI on http://localhost:8080, API on :8000/docs
 docker compose up -d postgres qdrant    # only the services, to run the code below by hand
 pre-commit install                      # once per clone
 cd backend
 pip install -r requirements-dev.txt
 uvicorn app.main:app --reload --reload-dir app
 python -m app.worker
+npm --prefix ..\frontend run dev         # UI on http://127.0.0.1:5173, also: run test, run lint, run build
 python -m pytest tests -q --ignore=tests\test_units.py
 ruff check . ; ruff format .
 python build_code_eval.py data\eval\httpx evals\code-httpx.jsonl <commit>
@@ -54,13 +55,14 @@ Tests use database `retriever_test` and Qdrant collection `code_chunks_test` (se
 - Data: Postgres tables `jobs`, `repos` (Alembic migrations in `backend/migrations`).
 
 ## Legacy v1 code (delete as it gets replaced)
-`app/agent.py`, `app/embeddings.py`, `app/ingestion.py`, `app/lexical.py`, `app/llm.py`, `app/rag.py`, `app/retrieval.py`, `app/vectorstore.py`, `app/legacy_main.py`, `tests/test_units.py`, and the root scripts in `backend/` (`answer_eval.py`, `run_eval.py`, `gate_check.py`, `latency_*.py`, `*_test.py` and similar). `app/rerank.py` is reusable. The frontend is still the v1 PDF chat UI and gets rebuilt in Phase 3.
+`app/agent.py`, `app/embeddings.py`, `app/ingestion.py`, `app/lexical.py`, `app/llm.py`, `app/rag.py`, `app/retrieval.py`, `app/vectorstore.py`, `app/legacy_main.py`, `tests/test_units.py`, and the root scripts in `backend/` (`answer_eval.py`, `run_eval.py`, `gate_check.py`, `latency_*.py`, `*_test.py` and similar). `app/rerank.py` is reusable.
 
 ## Current status (2026-12-31, confirm with git)
 - Phase 0 done (tag `phase-0`): `docker compose up -d` brings up postgres, qdrant, a one-shot migration, the API and the worker, all healthy. The Phase 2 ask endpoint works live, inside Docker too (answer eval still open).
 - Phase 1 done so far: job lease, one active ingest per repo, step timings, length-sorted batches, incremental re-index, `build_code_eval.py`, `run_code_eval.py`, httpx baseline. Next: the hand-verified query set, then retrieval improvements, then a TypeScript repo.
 - Ingest of `encode/httpx`: 10m14s (was 22m40s), of which dense embedding is 7m54s. Target is under 5 minutes.
-- Known gaps: the v1 frontend is behind the compose profile `v1-ui` and cannot talk to the v2 API; root `README.md` still describes v1; model caches exist twice (`data/models` and `backend/data/models`, because paths are relative to where Python runs).
+- Phase 3 in progress: repo list, file explorer, Monaco viewer, streaming Ask with citation chips, search palette (Ctrl+K). Still open: import graph, impact view, Playwright smoke test.
+- Known gaps: root `README.md` still describes v1; model caches exist twice (`data/models` and `backend/data/models`, because paths are relative to where Python runs).
 - TypeScript chunking is only covered by a unit test. Run it on a real TS repo before trusting it.
 
 ## Interview prep track

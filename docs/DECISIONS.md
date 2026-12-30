@@ -19,6 +19,16 @@ Append new entries at the top of the relevant section: decision, alternatives, e
 - 2B vs 4B local models tied on correctness (15/17). 4B gave exact-template refusals 9/9 vs 6/9 and no mixed answer-plus-refusal replies, at about +9 s per answer. Wrong answers on arithmetic and entity confusion happened with the right passage in the prompt, so they are generation failures, not retrieval failures.
 - A hand-written tool-calling agent on the 4B model was worse than the single-shot pipeline: correct 15/17 to 13/17, clean refusals 9/9 to 4/9, 6 mixed replies, latency 37 s to 54 s. Dropped as default. Revisit with a stronger hosted model as a measured bake-off (Phase 7).
 
+## React explorer
+- **The browser shows a draft as a draft.** Streamed text is grey and labelled unchecked until `done` arrives. A refusal, an error or a cut connection replaces it, so unverified text never stays on screen as an answer.
+- **Gold means evidence, nothing else** (citation chips and the lines they point to). That is why the editor's gold bracket coloring is off.
+- **The open file and lines live in the address**, so a citation can be shared and Back works. Conversations live in memory only and are lost on reload.
+- **Model output is untrusted**: react-markdown renders no HTML, and links and images written by the model are dropped, since an image address can leak data.
+- **The file viewer opens only paths recorded by the index** and redacts them again, so a request cannot reach `.env`, `.git` or a parent folder.
+- **Monaco is loaded only on the workspace page** (858 kB gzipped, the home page needs 99 kB). Alternative: CodeMirror or static highlighting, both much smaller, without the same built-in sticky scope, folding and find. Not measured on a slow phone.
+- **No shadcn/ui**, although the roadmap listed it: native `dialog`, `select` and `details` covered what was needed.
+- **Unit tests use Node's own runner**, so no test framework is added. Licenses: monaco-editor, @xyflow/react, TanStack Query and Virtual, zustand, react-router, react-markdown, tailwindcss are MIT, lucide-react ISC, Geist fonts OFL-1.1.
+
 ## Ask endpoint
 - **Citations are verified by code, not by a model.** An answer is replaced by a refusal when it has no citation, cites a passage that does not exist, or quotes a code block that is not verbatim in a cited passage (indentation aside). Inline names found in no passage are only a warning, because models write harmless variants. Limit: this proves the source exists and the quote is real, not that the sentence describes it correctly. Only an answer eval can measure that.
 - **Tokens stream as a draft** and `done` carries the verdict, because verification needs the full text. Alternative: hold the answer until it is checked, which gives up streaming.
