@@ -57,6 +57,24 @@ class RepoOut(BaseModel):
     indexed_at: datetime | None
 
 
+class FileEntry(BaseModel):
+    path: str
+    language: str
+
+
+class Symbol(BaseModel):
+    name: str
+    kind: str
+    start_line: int
+
+
+class FileContent(BaseModel):
+    path: str
+    language: str
+    content: str
+    symbols: list[Symbol]
+
+
 class AskRequest(BaseModel):
     question: str = Field(min_length=3, max_length=500)
 

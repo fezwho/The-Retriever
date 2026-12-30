@@ -4,7 +4,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 
 from app import codeindex
-from app.api import health, jobs, repos
+from app.api import files, health, jobs, repos
 from app.embedding import dense_dim
 
 
@@ -19,3 +19,4 @@ app = FastAPI(title="The Retriever v2", lifespan=lifespan)
 app.include_router(health.router)
 app.include_router(jobs.router)
 app.include_router(repos.router)
+app.include_router(files.router)

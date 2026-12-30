@@ -54,6 +54,22 @@ def file_hash(redacted: str) -> str:
     return hashlib.sha256(f"{INDEX_VERSION}\0{settings.code_embed_model}\0{redacted}".encode()).hexdigest()
 
 
+def language_of(path: str) -> str:
+    ext = Path(path).suffix.lower()
+    return EXT.get(ext) or ext.lstrip(".")
+
+
+def clean_source(data: bytes) -> tuple[str, list[str]]:
+    """The only text that may leave the clone, for the index and the file viewer alike."""
+    # git on Windows checks files out with CRLF: without this, every hash depends on the platform
+    return redact(data.decode("utf-8", errors="replace").replace("\r\n", "\n"))
+
+
+def chunk_file(path: str, text: str) -> list[CodeChunk]:
+    language = language_of(path)
+    return chunk_code(path, text, language) if language in LANGS else window_chunks(path, language, text)
+
+
 def chunk_repo(root: Path) -> tuple[list[CodeChunk], dict[str, str], dict]:
     """Returns the chunks, a hash per indexed file, and stats."""
     hashes: dict[str, str] = {}
@@ -85,18 +101,14 @@ def chunk_repo(root: Path) -> tuple[list[CodeChunk], dict[str, str], dict]:
                 if b"\x00" in data:
                     skip("binary")
                     continue
-                # git on Windows checks files out with CRLF: without this, every hash depends on the platform
-                source = data.decode("utf-8", errors="replace").replace("\r\n", "\n")
-                text, found = redact(source)  # redact BEFORE chunking
+                text, found = clean_source(data)  # redact BEFORE chunking
                 for kind in found:
                     stats["redactions"][kind] = stats["redactions"].get(kind, 0) + 1
                 rel = full.relative_to(root).as_posix()
                 hashes[rel] = file_hash(text)
-                language = EXT.get(ext) or ext.lstrip(".")
+                language = language_of(rel)
                 stats["files"] += 1
                 stats["languages"][language] = stats["languages"].get(language, 0) + 1
-                chunks.extend(
-                    chunk_code(rel, text, language) if language in LANGS else window_chunks(rel, language, text)
-                )
+                chunks.extend(chunk_file(rel, text))
     stats["chunks"] = len(chunks)
     return chunks, hashes, stats

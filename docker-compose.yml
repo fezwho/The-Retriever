@@ -57,6 +57,7 @@ services:
       - "127.0.0.1:8000:8000"
     volumes:
       - models:/models
+      - repos:/repos:ro  # the file viewer reads the clones the worker made
     depends_on: &backend-deps
       migrate:
         condition: service_completed_successfully
