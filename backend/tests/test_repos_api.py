@@ -58,6 +58,17 @@ async def test_simultaneous_requests_queue_one_ingest(client):
     assert len((await client.get("/jobs")).json()) == 1
 
 
+async def test_simultaneous_reindex_requests_queue_one_ingest(client):
+    await client.post("/repos", json={"url": HTTPX})
+    async with SessionLocal() as s:
+        await s.execute(update(Job).values(status="done"))
+        await s.commit()
+    replies = await asyncio.gather(*(client.post("/repos", json={"url": HTTPX}) for _ in range(8)))
+    assert {r.status_code for r in replies} == {200}
+    assert len({r.json()["job_id"] for r in replies}) == 1
+    assert len((await client.get("/jobs")).json()) == 2  # the finished one and a single new one
+
+
 async def test_search_requires_an_indexed_repo(client):
     repo = (await client.post("/repos", json={"url": "https://github.com/encode/httpx"})).json()
     r = await client.post(f"/repos/{repo['id']}/search", json={"query": "x"})
