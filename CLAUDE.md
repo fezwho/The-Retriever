@@ -42,7 +42,7 @@ Tests use database `retriever_test` and Qdrant collection `code_chunks_test` (se
 
 ## Architecture (as built)
 - API `app/api/`: `/health/live`, `/health/ready`, `/jobs`, `/repos`, `/repos/{id}/search`. No auth yet, so keep the server on localhost.
-- Queue: Postgres table `jobs`, claimed with `FOR UPDATE SKIP LOCKED` (at-least-once, so handlers must be idempotent). Handlers in `app/worker.py`: `noop`, `ingest_repo`.
+- Queue: Postgres table `jobs`, claimed with `FOR UPDATE SKIP LOCKED` and held by a renewed lease (at-least-once, so handlers must be idempotent). Handlers in `app/worker.py`: `noop`, `ingest_repo`.
 - Ingest `app/ingest.py`: allowlisted GitHub URL, `git clone --depth 1`, `app/repo_walk.py` skips symlinks, binaries, lockfiles and key files, redacts secrets BEFORE chunking (`app/secretscan.py`), tree-sitter symbol chunks (`app/chunking.py`, python/js/ts/tsx), then dense (jina code model) and BM25 sparse vectors into Qdrant collection `code_chunks`.
 - Retrieval `app/codeindex.py`: `RepoIndex(repo_id).search(query, mode, k)` with modes dense, bm25, hybrid (server-side RRF).
 - LLM `app/gateway.py`: own router over Groq, Gemini and OpenRouter (OpenAI-compatible), per-provider exponential cooldown, failover only before the first streamed token. Model IDs live in `backend/.env`.
@@ -53,11 +53,11 @@ Tests use database `retriever_test` and Qdrant collection `code_chunks_test` (se
 `app/agent.py`, `app/embeddings.py`, `app/ingestion.py`, `app/lexical.py`, `app/llm.py`, `app/rag.py`, `app/retrieval.py`, `app/vectorstore.py`, `app/legacy_main.py`, `tests/test_units.py`, and the root scripts in `backend/` (`answer_eval.py`, `run_eval.py`, `gate_check.py`, `latency_*.py`, `*_test.py` and similar). `app/rerank.py` is reusable. The frontend is still the v1 PDF chat UI and gets rebuilt in Phase 3.
 
 ## Current status (2026-12-31, confirm with git)
-- Phase 0 is written on branch `v2` but NOT closed: helpers in `.claude/`, compose stack with worker and one-shot migrations, ruff and pre-commit config, `.env.example`. 23 tests pass and API plus worker run by hand. Still open: build the image, see `docker compose up` come up healthy, run ruff once, install the hook, tag `phase-0`.
-- Then: Phase 1, starting with the job lease (item 0 in the roadmap).
+- Phase 0 is written on branch `v2` but NOT closed: helpers in `.claude/`, compose stack with worker and one-shot migrations, ruff and pre-commit config, `.env.example`. 28 tests pass and API plus worker run by hand. Still open: build the image, see `docker compose up` come up healthy, run ruff once, install the hook, tag `phase-0`.
+- Phase 1 item 0 (job lease) is done and tested with two workers. Next: ingest timing instrumentation.
 - Ingest of `encode/httpx` took 22m40s, then 24m57s with a warm model cache (1244 chunks). Cause not yet measured. Not the download.
 - Not yet applied: ingest timing instrumentation, length-sorted batches, storing the commit SHA, `build_code_eval.py`, `run_code_eval.py` (specs in the roadmap, Phase 1).
-- Known gaps: no job lease (above); the v1 frontend is behind the compose profile `v1-ui` and cannot talk to the v2 API; root `README.md` still describes v1; model caches exist twice (`data/models` and `backend/data/models`, because paths are relative to where Python runs).
+- Known gaps: registering a repo twice can run two ingests at once, and a worker dying on the last attempt leaves the job `running` (roadmap, Phase 1 item 0); the v1 frontend is behind the compose profile `v1-ui` and cannot talk to the v2 API; root `README.md` still describes v1; model caches exist twice (`data/models` and `backend/data/models`, because paths are relative to where Python runs).
 - TypeScript chunking is only covered by a unit test. Run it on a real TS repo before trusting it.
 
 ## Interview prep track

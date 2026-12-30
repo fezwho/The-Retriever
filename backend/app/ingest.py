@@ -37,8 +37,10 @@ async def _clone(url: str, dest: Path) -> None:
     try:
         _, err = await asyncio.wait_for(proc.communicate(), timeout=180)
     except asyncio.TimeoutError:
-        proc.kill()
         raise RuntimeError("git clone timed out")
+    finally:
+        if proc.returncode is None:  # timed out, or this job was cancelled: don't leave git writing to dest
+            proc.kill()
     if proc.returncode != 0:
         raise RuntimeError(f"git clone failed: {err.decode(errors='replace')[-300:]}")
     size_mb = sum(f.stat().st_size for f in dest.rglob("*") if f.is_file()) / 1e6

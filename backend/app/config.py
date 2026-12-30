@@ -34,6 +34,7 @@ class Settings(BaseSettings):
     rerank_pool: int = 20
     qdrant_url: str | None = None  # set to use a Qdrant server; otherwise local on-disk mode
 
+    job_lease_seconds: float = 120  # a silent worker loses its job after this; live ones renew 4 times per lease
     worker_heartbeat_file: str | None = None  # touched while the worker is alive; Compose uses it as a healthcheck
 
     model_config = {"env_file": ".env", "extra": "ignore"}

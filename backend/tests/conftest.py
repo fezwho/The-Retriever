@@ -21,10 +21,15 @@ def migrate():
 
 
 @pytest_asyncio.fixture
-async def client():
+async def db():
     async with SessionLocal() as s:
         await s.execute(text("TRUNCATE jobs, repos"))
         await s.commit()
+    yield
+    await engine.dispose()  # each test has its own event loop, so drop pooled connections between tests
+
+
+@pytest_asyncio.fixture
+async def client(db):
     async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as c:
         yield c
-    await engine.dispose()  # each test has its own event loop, so drop pooled connections between tests
