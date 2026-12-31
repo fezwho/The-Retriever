@@ -13,7 +13,8 @@ const SCALE = 1.25 // 1920 x 1080 pixels
 rmSync(FRAMES, { recursive: true, force: true })
 mkdirSync(FRAMES, { recursive: true })
 
-const browser = await chromium.launch({ channel: 'msedge' })
+// Drawn on the graphics chip: on the CPU the recording itself made answers four times slower
+const browser = await chromium.launch({ channel: 'msedge', args: ['--enable-gpu', '--use-angle=d3d11', '--ignore-gpu-blocklist'] })
 const context = await browser.newContext({ viewport: VIEW, deviceScaleFactor: SCALE, colorScheme: 'dark' })
 const page = await context.newPage()
 page.setDefaultTimeout(30_000)
@@ -25,17 +26,19 @@ await page.addInitScript(() => {
     const layer = document.createElement('div')
     layer.id = 'demo-layer'
     layer.innerHTML = `<style>
-      #demo-layer{position:fixed;inset:0;z-index:2147483647;pointer-events:none;font-family:'Geist Variable',sans-serif}
+      #demo-layer{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;background:none;color:inherit;overflow:hidden;pointer-events:none;font-family:'Geist Variable',sans-serif}
       #demo-cursor{position:absolute;left:0;top:0;width:22px;height:22px;transition:transform .55s cubic-bezier(.3,0,.15,1);transform:translate(760px,520px);filter:drop-shadow(0 2px 3px #0009)}
       #demo-ring{position:absolute;left:-13px;top:-13px;width:32px;height:32px;border-radius:50%;border:2px solid #e9b44c;opacity:0}
       #demo-ring.on{animation:ring .45s ease-out}@keyframes ring{from{opacity:1;transform:scale(.3)}to{opacity:0;transform:scale(1.4)}}
       #demo-caption{position:absolute;left:50%;bottom:34px;transform:translate(-50%,10px);opacity:0;transition:opacity .3s,transform .3s;background:#ecebe6;color:#131417;border-radius:12px;padding:12px 22px;font-size:21px;font-weight:560;letter-spacing:-.01em;box-shadow:0 14px 44px #000a;white-space:nowrap}
       #demo-caption.on{opacity:1;transform:translate(-50%,0)}
       #demo-card{position:absolute;inset:0;background:#131417;color:#ecebe6;display:grid;place-content:center;justify-items:start;gap:16px;opacity:0;transition:opacity .45s}
-      #demo-card.on{opacity:1}#demo-card h1{font-size:62px;font-weight:640;letter-spacing:-.035em;line-height:1.08;max-width:1050px}
+      #demo-card.on{opacity:1}#demo-card>*{animation:rise .7s cubic-bezier(.2,.7,.2,1) both}#demo-card>:nth-child(2){animation-delay:.15s}#demo-card>:nth-child(n+3){animation-delay:.3s}@keyframes rise{from{opacity:0;transform:translateY(14px)}}#demo-card h1{font-size:62px;font-weight:640;letter-spacing:-.035em;line-height:1.08;max-width:1050px}
       #demo-card p{font-size:25px;color:#a19f97;max-width:1000px;line-height:1.45}#demo-card b{color:#e9b44c;font-weight:560}</style>
       <div id="demo-caption"></div><div id="demo-cursor"><div id="demo-ring"></div><svg viewBox="0 0 22 22"><path d="M3 2l15 8.2-6.6 1.7L8 18.5z" fill="#fff" stroke="#131417" stroke-width="1.4"/></svg></div><div id="demo-card"></div>`
+    layer.popover = 'manual' // the top layer, so that captions stay above the app's dialogs
     document.documentElement.append(layer)
+    layer.showPopover()
   }
   if (document.documentElement) setup()
   document.addEventListener('DOMContentLoaded', setup)
@@ -44,6 +47,9 @@ const wait = (ms) => page.waitForTimeout(ms)
 const caption = (text) =>
   page.evaluate((t) => {
     const el = document.getElementById('demo-caption')
+    const layer = document.getElementById('demo-layer')
+    layer.hidePopover()
+    layer.showPopover() // back on top of a dialog that has just opened
     if (t) el.textContent = t
     el.classList.toggle('on', !!t)
   }, text)
@@ -78,8 +84,7 @@ const cdp = await context.newCDPSession(page)
 const frames = []
 cdp.on('Page.screencastFrame', ({ data, metadata, sessionId }) => {
   const file = `${String(frames.length).padStart(5, '0')}.jpg`
-  writeFileSync(join(FRAMES, file), data, 'base64')
-  frames.push({ file, at: metadata.timestamp })
+  frames.push({ file, at: metadata.timestamp, data }) // written at the end, to keep the disk and CPU free
   cdp.send('Page.screencastFrameAck', { sessionId }).catch(() => {})
 })
 const scenes = []
@@ -97,12 +102,13 @@ const ask = async (text, done) => {
 }
 
 await page.goto(BASE, { waitUntil: 'networkidle' })
-await card('<h1>Ask a codebase anything.<br>Get the lines that prove it.</h1><p>The Retriever</p>')
+await card('<i></i>')
 await wait(600)
-await cdp.send('Page.startScreencast', { format: 'jpeg', quality: 95, maxWidth: 1920, maxHeight: 1080 })
+await cdp.send('Page.startScreencast', { format: 'jpeg', quality: 90, maxWidth: 1920, maxHeight: 1080, everyNthFrame: 2 })
 
 scene('title')
-await wait(3200)
+await card('<h1>Ask a codebase anything.<br>Get the lines that prove it.</h1><p>The Retriever</p>')
+await wait(3400)
 await card('')
 scene('repos')
 await caption('Any public GitHub repo, indexed on a laptop')
@@ -112,19 +118,20 @@ await question.waitFor()
 await caption('')
 
 scene('ask')
-await ask('What happens to a POST request after a 301 redirect?', () => page.getByText(/citations? checked/).waitFor())
-await caption('Every quote and line number is checked before you see it')
+await ask('What are the default connection pool limits?', () => page.getByText(/citations? checked/).waitFor())
+await caption('Every citation is checked against the code')
 await wait(3000)
-await click(page.getByRole('button', { name: /^Source 1:/ }).first())
-await page.locator('.cited-line').first().waitFor()
-await caption('One click opens the exact lines')
-await wait(3600)
-
 scene('refuse')
 await caption('Ask about something that is not there')
 await ask('How do I set up Kerberos authentication?', () => page.getByText('I could not find this in the indexed code.').waitFor())
 await caption('It refuses instead of making something up')
 await wait(3200)
+
+scene('source')
+await click(page.getByRole('button', { name: /^Source \d+: httpx\/_config\.py/ }).first())
+await page.locator('.cited-line').first().waitFor()
+await caption('One click opens the exact lines')
+await wait(3600)
 
 scene('search')
 await caption('')
@@ -133,7 +140,7 @@ const palette = page.getByLabel('File name or description of the code')
 await palette.waitFor()
 await caption('Search by meaning, not only by name')
 await type(palette, 'retry a failed connection')
-await page.getByRole('option').nth(2).waitFor()
+await page.getByRole('listbox', { name: 'Results' }).getByRole('option').nth(2).waitFor()
 await wait(3000)
 await page.keyboard.press('Escape')
 
@@ -165,9 +172,10 @@ await cdp.send('Page.stopScreencast')
 const end = Date.now() / 1000
 await browser.close()
 
+for (const f of frames) writeFileSync(join(FRAMES, f.file), f.data, 'base64')
 const list = frames.map((f, i) => `file 'frames/${f.file}'\nduration ${((frames[i + 1]?.at ?? end) - f.at).toFixed(4)}`)
 writeFileSync(join(OUT, 'frames.txt'), `${list.join('\n')}\nfile 'frames/${frames.at(-1).file}'\n`)
-const encode = '-y -loglevel error -f concat -safe 0 -i frames.txt -vf fps=30,scale=1920:1080:flags=lanczos,format=yuv420p -c:v libx264 -preset slow -crf 18 -movflags +faststart'
+const encode = '-y -loglevel error -f concat -safe 0 -i frames.txt -vf fps=30,scale=1920:1080:flags=lanczos:in_range=pc:in_color_matrix=bt601:out_range=tv:out_color_matrix=bt709,format=yuv420p -color_range tv -colorspace bt709 -color_primaries bt709 -color_trc bt709 -c:v libx264 -preset slow -crf 18 -movflags +faststart'
 execFileSync(process.env.FFMPEG ?? 'ffmpeg', [...encode.split(' '), 'the-retriever-demo.mp4'], { cwd: OUT, stdio: 'inherit' })
 rmSync(FRAMES, { recursive: true, force: true })
 rmSync(join(OUT, 'frames.txt'))

@@ -65,14 +65,14 @@ Search quality on [encode/httpx](https://github.com/encode/httpx) at `e347fb5`. 
 | Ranking | Top 1 | Top 3 | Top 5 | MRR@10 |
 | --- | --- | --- | --- | --- |
 | Always guess the most-changed files | 32% | 57% | 68% | 0.48 |
-| BM25 (keywords) | 13% | 48% | 62% | 0.33 |
-| Dense (code embeddings) | 41% | 72% | 81% | 0.58 |
-| Hybrid (used for Ask, before reranking) | 34% | 64% | 82% | 0.53 |
-| Hybrid, source files only (Impact view) | 62% | 88% | 94% | 0.75 |
+| BM25 (keywords) | 15% | 47% | 65% | 0.35 |
+| Dense (code embeddings) | 39% | 68% | 81% | 0.56 |
+| Hybrid (used for Ask, before reranking) | 33% | 61% | 78% | 0.51 |
+| Hybrid, source files only (Impact view) | 62% | 88% | 95% | 0.75 |
 
 How to read this:
 
-- One standard error is up to 4.6 points, so small gaps are ties. **On this test plain dense search is ahead of hybrid** at top 1 and top 3 (by 8 and 10 of 120 queries) and level at top 5. A likely reason is the changelog, which repeats commit messages and draws in keyword search. A cleaner, hand-checked question set is the next step before changing the ranking.
+- One standard error is up to 4.6 points, so small gaps are ties. **On this test plain dense search is ahead of hybrid** at top 1 and top 3 (by 8 and 9 of 120 queries) and close at top 5. A likely reason is the changelog, which repeats commit messages and draws in keyword search. A cleaner, hand-checked question set is the next step before changing the ranking.
 - The last row leaves out tests and docs, and the labels contain only source files. Part of its lead comes from that. Compare it with the first row, not with the others.
 - Commit messages are not user questions, and this is one Python repository.
 
@@ -87,23 +87,23 @@ Answer quality on the same repository, with `openai/gpt-oss-120b` on Groq:
 
 | Questions | Result |
 | --- | --- |
-| 30 that the code answers | 20 correct, 4 wrong or incomplete, 6 refused |
+| 30 that the code answers | 21 correct, 5 wrong or incomplete, 4 refused |
 | 12 about features httpx does not have | 12 refused |
 
-Most misses happen because search did not bring up the right passage, so that is the next thing to improve. This is one run on a small set. The questions were drafted with an AI assistant and checked against quotes from the source, but not yet reviewed by a person.
+Most misses happen because search did not bring up the right passage. On a separate set of 30 questions each, the right passage was among the 6 shown to the model for 23 questions on httpx and only 15 on [zod](https://github.com/colinhacks/zod), a much larger TypeScript repository. These are single runs on small sets. The questions were drafted with an AI assistant and checked against quotes from the source, but not yet reviewed by a person.
 
 ```powershell
 python run_answer_eval.py <repo_id> evals\ask-httpx.jsonl my-run
 ```
 
-Speed on a 4-core laptop without a GPU: indexing httpx (99 files, 1,280 passages) takes 5.5 to 6 minutes, nearly all of it embedding. An answer takes about 2 seconds (median 1.9 over 26 answers, longest 5.7), of which reranking is about 1.1.
+Speed on a 4-core laptop without a GPU: indexing httpx (99 files, 1,280 passages) takes 5m09s on an idle machine, nearly all of it embedding. zod (635 files, 6,084 passages) took 40 minutes next to other work. An answer takes about 2 seconds (median 1.9 over 26 answers, longest 5.7), of which reranking is about 1.1. That is with Groq, whose free plan allows 100 requests a day for this model. When it is used up, Gemini takes over and an answer takes 2.3 to 4.0 seconds (4 runs).
 
 ## Limitations
 
 - **A checked citation proves the source exists and the quote is real.** It does not prove the sentence describes it correctly. The test above contains one such false answer.
-- Indexing is slow on a CPU. The target is under 5 minutes for httpx, and it is not met.
+- Indexing is slow on a CPU. The target is under 5 minutes for httpx, and it is missed by 9 seconds.
 - There are no accounts yet, so all ports listen on your own machine only. Do not expose it to a network.
-- Symbols are extracted for Python, JavaScript and TypeScript. Other languages are split by lines. TypeScript has only been tested on small examples.
+- Symbols are extracted for Python, JavaScript and TypeScript. Other languages are split by lines. Search is clearly weaker on zod, the one large TypeScript repository tested.
 - The graph does not follow JavaScript path aliases such as `@/utils`.
 - Conversations are lost on reload, and each question is answered on its own.
 
@@ -126,4 +126,5 @@ npm ci
 npm run dev
 npm test
 npm run e2e
+npm run demo   # records the demo video of the running stack, needs ffmpeg
 ```

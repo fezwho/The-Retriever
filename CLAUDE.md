@@ -33,7 +33,7 @@ cd backend
 pip install -r requirements-dev.txt
 uvicorn app.main:app --reload --reload-dir app
 python -m app.worker
-npm --prefix ..\frontend run dev         # UI on http://127.0.0.1:5173, also: run test, run e2e, run lint, run build
+npm --prefix ..\frontend run dev         # UI on http://127.0.0.1:5173, also: run test, run e2e, run lint, run demo, run build
 python -m pytest tests -q --ignore=tests\test_units.py
 ruff check . ; ruff format .
 python build_code_eval.py data\eval\httpx evals\code-httpx.jsonl <commit>
@@ -61,12 +61,12 @@ Tests use database `retriever_test` and Qdrant collection `code_chunks_test` (se
 `app/agent.py`, `app/embeddings.py`, `app/ingestion.py`, `app/lexical.py`, `app/llm.py`, `app/rag.py`, `app/retrieval.py`, `app/vectorstore.py`, `app/legacy_main.py`, `tests/test_units.py`, and the root scripts in `backend/` (`answer_eval.py`, `run_eval.py`, `gate_check.py`, `latency_*.py`, `*_test.py` and similar). `app/rerank.py` is reusable.
 
 ## Current status (2026-12-31, confirm with git)
-- Phase 0 done (tag `phase-0`): `docker compose up -d` brings up postgres, qdrant, a one-shot migration, the API and the worker, all healthy. The Phase 2 ask endpoint works live, inside Docker too. Answer eval baseline: 20 of 30 correct, 12 of 12 unanswerable refused. Most misses are retrieval, so that is next.
-- Phase 1 done so far: job lease, one active ingest per repo, step timings, length-sorted batches, incremental re-index, `build_code_eval.py`, `run_code_eval.py`, httpx baseline. Next: the hand-verified query set, then retrieval improvements, then a TypeScript repo.
-- Ingest of `encode/httpx`: 10m14s (was 22m40s), of which dense embedding is 7m54s. Target is under 5 minutes.
-- Phase 3 done (tag `phase-3`): repo list, file explorer, Monaco viewer, streaming Ask with citation chips, search palette (Ctrl+K), import graph, impact view, Playwright smoke test. README rewritten with measured numbers. Demo recording is open.
+- Phase 0 done (tag `phase-0`): `docker compose up -d` brings up postgres, qdrant, a one-shot migration, the API and the worker, all healthy. The Phase 2 ask endpoint works live, inside Docker too.
+- Phase 1 done: job lease, one active ingest per repo, incremental re-index, every line indexed, evals on httpx and zod (`run_find_eval.py`, `run_code_eval.py`), a search test on a fixture repo for CI. Answer eval: 21 of 30 correct, 12 of 12 unanswerable refused. Search is weak on zod (15 of 30), misses not analysed yet.
+- Ingest of `encode/httpx`: 5m09s (was 22m40s), target under 5 minutes. zod: 40 minutes with other load. An answer takes about 1.9 s with Groq (free limit: 100 requests a day, one answer eval uses 42 or more), 2.3 to 4.0 s when Gemini takes over.
+- Phase 3 done (tag `phase-3`): repo list, file explorer, Monaco viewer, streaming Ask with citation chips, search palette (Ctrl+K), import graph, impact view, Playwright smoke test. README rewritten with measured numbers. Demo video: `npm run demo` writes `status/demo/the-retriever-demo.mp4` (gitignored); record on an idle machine with Groq quota left. Do not run `npm run build` during `npm run e2e`, both use `dist`.
 - Known gaps: model caches exist twice (`data/models` and `backend/data/models`, because paths are relative to where Python runs).
-- TypeScript chunking is only covered by a unit test. Run it on a real TS repo before trusting it.
+- `status/index.html` is the owner's private status page (gitignored): update it at the end of every step. Per feature: plan, tests, build, verify in the app. Next is Phase 4, after the owner approves its plan.
 
 ## Interview prep track
 The owner is preparing for interviews while building. After each phase run `/defend`. Topics still to drill: React depth, system design (scaling this to 100k users, multi-tenancy), LLMOps and tracing, security (prompt injection, tenant isolation), fine-tuning trade-offs, Python backend, agents and MCP.
