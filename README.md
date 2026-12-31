@@ -83,11 +83,24 @@ cd backend
 python run_code_eval.py <repo_id> evals\code-httpx.jsonl my-run
 ```
 
+Answer quality on the same repository, with `openai/gpt-oss-120b` on Groq:
+
+| Questions | Result |
+| --- | --- |
+| 30 that the code answers | 20 correct, 4 wrong or incomplete, 6 refused |
+| 12 about features httpx does not have | 12 refused |
+
+Most misses happen because search did not bring up the right passage, so that is the next thing to improve. This is one run on a small set. The questions were drafted with an AI assistant and checked against quotes from the source, but not yet reviewed by a person.
+
+```powershell
+python run_answer_eval.py <repo_id> evals\ask-httpx.jsonl my-run
+```
+
 Speed on an 8-core laptop without a GPU: indexing httpx (99 files, 1,244 passages) takes about 9 to 10 minutes, nearly all of it embedding. An answer takes about 3 to 6 seconds, of which reranking is about 2.4.
 
 ## Limitations
 
-- **A checked citation proves the source exists and the quote is real.** It does not prove the sentence describes it correctly. Answer quality has not been measured yet.
+- **A checked citation proves the source exists and the quote is real.** It does not prove the sentence describes it correctly. The test above contains one such false answer.
 - Indexing is slow on a CPU. The target is under 5 minutes for httpx, and it is not met.
 - There are no accounts yet, so all ports listen on your own machine only. Do not expose it to a network.
 - Symbols are extracted for Python, JavaScript and TypeScript. Other languages are split by lines. TypeScript has only been tested on small examples.

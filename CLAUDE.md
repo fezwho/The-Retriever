@@ -38,6 +38,7 @@ python -m pytest tests -q --ignore=tests\test_units.py
 ruff check . ; ruff format .
 python build_code_eval.py data\eval\httpx evals\code-httpx.jsonl <commit>
 python run_code_eval.py <repo_id> evals\code-httpx.jsonl <label>
+python run_answer_eval.py <repo_id> evals\ask-httpx.jsonl <label>   # calls a hosted LLM, about 15 minutes
 python compare_runs.py <label_a> <label_b> hybrid
 alembic revision --autogenerate -m "message"
 alembic upgrade head
@@ -59,7 +60,7 @@ Tests use database `retriever_test` and Qdrant collection `code_chunks_test` (se
 `app/agent.py`, `app/embeddings.py`, `app/ingestion.py`, `app/lexical.py`, `app/llm.py`, `app/rag.py`, `app/retrieval.py`, `app/vectorstore.py`, `app/legacy_main.py`, `tests/test_units.py`, and the root scripts in `backend/` (`answer_eval.py`, `run_eval.py`, `gate_check.py`, `latency_*.py`, `*_test.py` and similar). `app/rerank.py` is reusable.
 
 ## Current status (2026-12-31, confirm with git)
-- Phase 0 done (tag `phase-0`): `docker compose up -d` brings up postgres, qdrant, a one-shot migration, the API and the worker, all healthy. The Phase 2 ask endpoint works live, inside Docker too (answer eval still open).
+- Phase 0 done (tag `phase-0`): `docker compose up -d` brings up postgres, qdrant, a one-shot migration, the API and the worker, all healthy. The Phase 2 ask endpoint works live, inside Docker too. Answer eval baseline: 20 of 30 correct, 12 of 12 unanswerable refused. Most misses are retrieval, so that is next.
 - Phase 1 done so far: job lease, one active ingest per repo, step timings, length-sorted batches, incremental re-index, `build_code_eval.py`, `run_code_eval.py`, httpx baseline. Next: the hand-verified query set, then retrieval improvements, then a TypeScript repo.
 - Ingest of `encode/httpx`: 10m14s (was 22m40s), of which dense embedding is 7m54s. Target is under 5 minutes.
 - Phase 3 done (tag `phase-3`): repo list, file explorer, Monaco viewer, streaming Ask with citation chips, search palette (Ctrl+K), import graph, impact view, Playwright smoke test. README rewritten with measured numbers. Demo recording is open.

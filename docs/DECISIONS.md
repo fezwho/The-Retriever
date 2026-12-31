@@ -50,6 +50,14 @@ Append new entries at the top of the relevant section: decision, alternatives, e
 - **Citation styles are normalized.** gpt-oss-120b cites as fullwidth brackets, so correct answers were refused as uncited until live testing showed it. Any new model needs a live check.
 - **Relevance gate stays at -6.5 for code** (spot check, 25 questions on httpx): 12 answerable ones scored -0.74 or higher, 7 of 8 off-topic ones below -9, one at 0.77. 2 of 5 plausible but unanswerable ones scored below it. The prompt and the checks must catch the rest. Reranking 20 chunks takes about 2.4 s, the largest share of a 3 to 6 s answer. The reranker is trained on prose and prefers docs over code.
 
+## Answer quality
+- **Baseline on httpx** (`run_answer_eval.py`, run `ask-baseline`, groq `openai/gpt-oss-120b`, temperature 0): 20 of 30 answerable questions correct, 4 wrong or incomplete, 6 refused although the repo has the answer. All 12 questions about features httpx does not have were refused (7 by the relevance gate, 5 by the model). Nothing was tuned on this set first.
+- **How it is graded:** by patterns for the required facts, plus a full read of the saved answers. Each label holds a quote that the runner checks against the source. The first automatic score was 19: one pattern demanded `default_encoding` where the answer said "default encoding", so the label was fixed and the saved answers scored again.
+- **The misses:** 7 of 10 did not have the needed passage among the 6 shown to the model. Tests and docs often take those places. The other 3 were right answers thrown away by the quote check, because the model shortened the code it quoted or dropped a shell prompt.
+- **One answer was plainly false with a valid citation** (which proxy pattern wins: it said the first registered, but patterns are sorted by how specific they are). This is the known limit of checking citations in code.
+- **Rule, written before the run:** work on retrieval next if more misses lack the evidence passage than have it. 7 against 3, so retrieval is next.
+- **Limits:** one repo, n=30 and 12, one run. The questions and labels were written by the assistant from the source and are not yet reviewed by the owner. They favour facts found in one place. The model is not fully repeatable: one question was refused in an aborted first run and answered correctly on the second, and the second counts here. `evidence_in_passages` (17 of 30) is a lower bound, because docs or tests can support the same fact. Trick questions name absent technology, which is easier than asking about a function that almost exists.
+
 ## Code retrieval
 - **Baseline on httpx (2026-12-31, commit e347fb5e93b9, n=120 commit subjects, file level).** Run `code-baseline`. One standard error is up to 4.6 points.
 
