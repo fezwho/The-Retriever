@@ -44,6 +44,7 @@ export function Palette({ repoId, files, onOpen, onClose }: { repoId: string; fi
     queryFn: () => api.search(repoId, settled, 'hybrid'),
     enabled: settled.length >= 3,
   })
+  const searching = search.isFetching || (query !== settled && query.length >= 3) // or about to, after the pause
 
   const names = useMemo<Item[]>(() => {
     const q = query.toLowerCase().replaceAll(' ', '')
@@ -130,9 +131,9 @@ export function Palette({ repoId, files, onOpen, onClose }: { repoId: string; fi
       <div id="palette-list" role="listbox" aria-label="Results" className="max-h-[55vh] overflow-y-auto">
         {group('Files', names, 0)}
         {group('Code', code, names.length)}
-        {search.isFetching && <p className="breathe px-4 pb-3 text-xs text-muted">Searching the code</p>}
+        {searching && <p className="breathe px-4 pb-3 text-xs text-muted">Searching the code</p>}
         {search.isError && <p className="px-4 pb-3 text-xs text-bad">{search.error.message}</p>}
-        {items.length === 0 && !search.isFetching && <p className="px-4 py-5 text-muted">No matches.</p>}
+        {items.length === 0 && !searching && <p className="px-4 py-5 text-muted">No matches.</p>}
       </div>
     </dialog>
   )

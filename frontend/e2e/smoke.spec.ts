@@ -46,6 +46,7 @@ async function mockApi(page: Page, answer: string) {
       marks.push(request.postDataJSON())
       return route.fulfill({ status: 204 })
     }
+    if (path === `/repos/${ID}/search`) return json([PASSAGE])
     return route.fulfill({ status: 404, json: { detail: `not mocked: ${path}` } })
   })
   return marks
@@ -125,4 +126,13 @@ test('find the files for an issue, mark one, and come back to the list', async (
   await expect(page.locator('.cited-line')).toHaveCount(5)
   await page.goBack()
   await expect(yes).toHaveAttribute('aria-pressed', 'true')
+})
+
+test('search does not claim "No matches" before it has searched', async ({ page }) => {
+  await mockApi(page, '')
+  await page.goto(`/r/${ID}`)
+  await page.getByRole('button', { name: /Find files and code/ }).click()
+  await page.getByLabel('File name or description of the code').fill('retry a failed connection')
+  await expect(page.getByText(/^(No matches\.|Searching the code)$/)).toHaveText('Searching the code', { timeout: 200 })
+  await expect(page.getByRole('option', { name: /shop\/auth\.py/ })).toBeVisible()
 })

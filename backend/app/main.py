@@ -3,15 +3,18 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 
-from app import codeindex
+from app import codeindex, rerank
 from app.api import files, graph, health, impact, jobs, repos
-from app.embedding import dense_dim
+from app.embedding import dense_dim, query_sparse
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     await codeindex.ensure_collection()
-    await asyncio.to_thread(dense_dim)  # load the embedding model now, not on the first user's request
+    # load every local model now, not on the first user's request
+    await asyncio.to_thread(dense_dim)
+    await asyncio.to_thread(query_sparse, "warm up")
+    await asyncio.to_thread(rerank.warmup)
     yield
 
 
