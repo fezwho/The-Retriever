@@ -1,8 +1,8 @@
-"""Question answering over one indexed repo: retrieve, rerank, gate, generate, verify."""
+"""Question answering over one indexed repo: retrieve, rerank, generate, verify."""
 
 import logging
 import time
-from collections.abc import AsyncIterator
+from collections.abc import AsyncIterator, Callable
 
 from app import gateway
 from app.citations import normalize, verify
@@ -51,27 +51,37 @@ def describe(n: int, passage: dict, repo_url: str, commit: str | None) -> dict:
     }
 
 
+async def find_passages(repo_id: str, question: str, lap: Callable[[str], None] = lambda _: None) -> list[dict]:
+    """The passages the model gets to see. The search eval calls this too, so it measures what the app does.
+
+    There is no cutoff on the reranker's score: it orders passages well, but on code it does not tell whether the
+    answer is there at all (see DECISIONS.md). Refusing is up to the model and the citation check."""
+    hits = await RepoIndex(repo_id).search(question, "hybrid", k=settings.rerank_pool)
+    lap("retrieve")
+    ranked = await rerank(question, hits, top_n=settings.ask_passages)
+    lap("rerank")
+    return ranked
+
+
 async def answer(repo_id: str, repo_url: str, commit: str | None, question: str) -> AsyncIterator[tuple[str, dict]]:
     """Yields (event, data). Tokens are a draft until `done`: when its status is "refused", the client must
     replace the streamed text with `answer`, because verification can only run on the complete text."""
     started = time.perf_counter()
     timings: dict[str, int] = {}
+    last = started
 
-    def lap(name: str, since: float) -> float:
+    def lap(name: str) -> None:
+        nonlocal last
         now = time.perf_counter()
-        timings[name] = round((now - since) * 1000)
-        return now
+        timings[name] = round((now - last) * 1000)
+        last = now
 
     def done(status: str, text: str, reason: str | None = None) -> tuple[str, dict]:
-        lap("total", started)
+        timings["total"] = round((time.perf_counter() - started) * 1000)
         log.info("ask %s (%s) %s", status, reason, timings)
         return "done", {"status": status, "answer": text, "reason": reason, "timings_ms": timings}
 
-    hits = await RepoIndex(repo_id).search(question, "hybrid", k=settings.rerank_pool)
-    t = lap("retrieve", started)
-    ranked = await rerank(question, hits, top_n=settings.ask_passages)
-    passages = [p for p in ranked if p["rerank_score"] >= settings.rerank_gate]
-    t = lap("rerank", t)
+    passages = await find_passages(repo_id, question, lap)
     yield "sources", {"passages": [describe(n, p, repo_url, commit) for n, p in enumerate(passages, 1)]}
     if not passages:
         yield done("refused", REFUSAL, "nothing relevant was found")
@@ -81,7 +91,7 @@ async def answer(repo_id: str, repo_url: str, commit: str | None, question: str)
     try:
         async for kind, value in gateway.stream_chat(build_messages(question, passages)):
             if kind == "provider":
-                lap("first_token", t)
+                timings["first_token"] = round((time.perf_counter() - last) * 1000)  # part of "generate"
                 yield "provider", {"name": value}
             else:
                 parts.append(value)
@@ -90,7 +100,7 @@ async def answer(repo_id: str, repo_url: str, commit: str | None, question: str)
         log.warning("generation failed: %s", exc)
         yield "error", {"message": "No language model is available right now. The passages found are still shown."}
         return
-    lap("generate", t)
+    lap("generate")
 
     text = normalize("".join(parts)).strip()
     if REFUSAL.rstrip(".").lower() in text.lower():

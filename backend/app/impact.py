@@ -7,7 +7,7 @@ from app.codeindex import RepoIndex
 CHUNKS = 60  # several chunks share a file, so fetch enough for a useful number of files
 FILES, SYMBOLS = 10, 4
 NOT_SOURCE = re.compile(
-    r"(^|/)(tests?|__tests__|docs?)/|(^|/)test_[^/]*$|\.(test|spec)\.\w+$|\.(md|rst|txt|toml|ya?ml|json|html|css)$",
+    r"(^|/)(tests?|__tests__|docs?)/|(^|/)test_[^/]*$|\.(test|spec)\.\w+$|\.(mdx?|rst|txt|toml|ya?ml|json|html|css)$",
     re.IGNORECASE,
 )
 

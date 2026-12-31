@@ -1,3 +1,4 @@
+import re
 from dataclasses import dataclass
 
 import tree_sitter_javascript as tsjs
@@ -97,46 +98,78 @@ def chunk_code(path: str, source: str, language: str) -> list[CodeChunk]:
             return b"=>" in text or b"function" in text
         return True
 
-    first = next((n for n in root.named_children if is_def(_inner(n))), None)
-    if first is None:
+    if not any(is_def(_inner(n)) for n in root.named_children):
         return window_chunks(path, language, source)
 
     out: list[CodeChunk] = []
-    preamble = "\n".join(source.splitlines()[: first.start_point[0]])
-    if preamble.strip():  # imports and top-level constants before the first definition
-        out.extend(window_chunks(path, language, preamble, 1, "<top>", "preamble"))
+    classes: list[tuple[int, int, str]] = []  # first line, last line, symbol: outer classes come first
 
-    def add(node, kind: str, symbol: str) -> None:
-        text = src[node.start_byte : node.end_byte].decode(errors="replace")
-        start, end = node.start_point[0] + 1, node.end_point[0] + 1
+    def add(start_byte: int, start: int, node, kind: str, symbol: str) -> None:
+        text = src[start_byte : node.end_byte].decode(errors="replace")
         if len(text) > MAX_CHARS:  # an oversized function: keep the symbol, split by lines
             out.extend(window_chunks(path, language, text, start, symbol, "part"))
         else:
-            out.append(CodeChunk(path, language, kind, symbol, start, end, text))
+            out.append(CodeChunk(path, language, kind, symbol, start, node.end_point[0] + 1, text))
 
     def walk(parent, prefix: str) -> None:
+        comments: list = []  # directly above the next definition, so they describe it
         for outer in parent.named_children:
+            if comments and outer.start_point[0] > comments[-1].end_point[0] + 1:
+                comments = []
+            if outer.type == "comment":
+                # a comment at the end of a code line belongs to that line, not to what follows
+                line_start = src.rfind(b"\n", 0, outer.start_byte) + 1
+                if not src[line_start : outer.start_byte].strip():
+                    comments.append(outer)
+                continue
+            top, comments = (comments[0] if comments else outer), []
             inner = _inner(outer)
             if not is_def(inner):
                 continue
             symbol = prefix + _name(inner)
             body = inner.child_by_field_name("body")
+            start = top.start_point[0] + 1
             if inner.type in CONTAINERS and body is not None and outer.end_byte - outer.start_byte > MAX_CHARS:
-                header = src[outer.start_byte : body.start_byte].decode(errors="replace").strip()
-                out.append(
-                    CodeChunk(
-                        path,
-                        language,
-                        "class_header",
-                        symbol,
-                        outer.start_point[0] + 1,
-                        body.start_point[0] + 1,
-                        header,
-                    )
-                )
-                walk(body, symbol + ".")  # a big class becomes one chunk per method
+                classes.append((start, outer.end_point[0] + 1, symbol))
+                walk(body, symbol + ".")  # a big class becomes one chunk per method, plus what is left of it
             else:
-                add(outer, inner.type, symbol)
+                add(top.start_byte, start, outer, inner.type, symbol)
 
     walk(root, "")
+    out.extend(_leftovers(path, language, source, out, classes))
+    return sorted(out, key=lambda c: c.start_line)
+
+
+def _leftovers(
+    path: str, language: str, source: str, chunks: list[CodeChunk], classes: list[tuple[int, int, str]]
+) -> list[CodeChunk]:
+    """Everything outside a definition: imports, constants, class headers and docstrings, top-level calls.
+    Without this, whatever follows the first definition of a file could never be found."""
+    lines = source.split("\n")
+    covered = {n for c in chunks for n in range(c.start_line, c.end_line + 1)}
+    first = min((c.start_line for c in chunks), default=len(lines) + 1)
+    first = min([first, *(start for start, _, _ in classes)])
+
+    def owner(n: int) -> tuple[int, int, str] | None:
+        return next((c for c in reversed(classes) if c[0] <= n <= c[1]), None)
+
+    out: list[CodeChunk] = []
+    n = 1
+    while n <= len(lines):
+        if n in covered:
+            n += 1
+            continue
+        start, cls = n, owner(n)
+        while n <= len(lines) and n not in covered and owner(n) == cls:
+            n += 1
+        block = lines[start - 1 : n - 1]
+        while block and not block[0].strip():
+            block, start = block[1:], start + 1
+        if not re.search(r"\w\w", "\n".join(block)):  # blank lines and closing brackets
+            continue
+        if cls:
+            symbol, kind = cls[2], "class_header" if start == cls[0] else "class_body"
+        else:
+            symbol, kind = "<top>", "preamble" if start < first else "top"
+        out.extend(window_chunks(path, language, "\n".join(block).rstrip(), start, symbol, kind))
     return out

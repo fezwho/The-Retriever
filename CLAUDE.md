@@ -39,6 +39,7 @@ ruff check . ; ruff format .
 python build_code_eval.py data\eval\httpx evals\code-httpx.jsonl <commit>
 python run_code_eval.py <repo_id> evals\code-httpx.jsonl <label>
 python run_answer_eval.py <repo_id> evals\ask-httpx.jsonl <label>   # calls a hosted LLM, about 15 minutes
+python run_find_eval.py <repo_id> evals\find-httpx-dev.jsonl <label>   # tune on -dev only, no hosted LLM
 python compare_runs.py <label_a> <label_b> hybrid
 alembic revision --autogenerate -m "message"
 alembic upgrade head
@@ -50,7 +51,7 @@ Tests use database `retriever_test` and Qdrant collection `code_chunks_test` (se
 - Queue: Postgres table `jobs`, claimed with `FOR UPDATE SKIP LOCKED` and held by a renewed lease (at-least-once, so handlers must be idempotent). Handlers in `app/worker.py`: `noop`, `ingest_repo`.
 - Ingest `app/ingest.py`: allowlisted GitHub URL, `git clone --depth 1`, `app/repo_walk.py` skips symlinks, binaries, lockfiles and key files, redacts secrets BEFORE chunking (`app/secretscan.py`), tree-sitter symbol chunks (`app/chunking.py`, python/js/ts/tsx), then dense (jina code model) and BM25 sparse vectors into Qdrant collection `code_chunks`.
 - Retrieval `app/codeindex.py`: `RepoIndex(repo_id).search(query, mode, k)` with modes dense, bm25, hybrid (server-side RRF).
-- Ask `app/ask.py`: hybrid search, rerank, relevance gate, grounded prompt, then `app/citations.py` verifies every citation and quoted block or the answer becomes a refusal.
+- Ask `app/ask.py`: hybrid search, rerank (no score cutoff, see DECISIONS), grounded prompt, then `app/citations.py` verifies every citation and quoted block or the answer becomes a refusal.
 - LLM `app/gateway.py`: own router over Groq, Gemini and OpenRouter (OpenAI-compatible), per-provider exponential cooldown, failover only before the first streamed token. Model IDs live in `backend/.env`.
 - Embeddings and reranking run locally (fastembed, cache in `data/models`).
 - Graph `app/imports.py`: tree-sitter imports resolved to files of the repo. Impact `app/impact.py`: hybrid search grouped by file, no LLM.

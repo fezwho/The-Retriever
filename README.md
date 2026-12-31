@@ -43,7 +43,7 @@ flowchart LR
     PG -->|claim with a lease| W[Worker]
     W -->|clone, redact secrets, split by symbol, embed| Q[(Qdrant: dense + BM25)]
     API -->|hybrid search| Q
-    API --> R[Rerank and relevance gate]
+    API --> R[Rerank]
     R -->|numbered passages| G[LLM gateway: Groq, Gemini, OpenRouter]
     G -->|draft| V{Citations verified in code}
     V -->|holds up| A[Answer]
@@ -96,7 +96,7 @@ Most misses happen because search did not bring up the right passage, so that is
 python run_answer_eval.py <repo_id> evals\ask-httpx.jsonl my-run
 ```
 
-Speed on an 8-core laptop without a GPU: indexing httpx (99 files, 1,244 passages) takes about 9 to 10 minutes, nearly all of it embedding. An answer takes about 3 to 6 seconds, of which reranking is about 2.4.
+Speed on a 4-core laptop without a GPU: indexing httpx (99 files, 1,280 passages) takes 5.5 to 6 minutes, nearly all of it embedding. An answer takes about 2 seconds (median 1.9 over 26 answers, longest 5.7), of which reranking is about 1.1.
 
 ## Limitations
 

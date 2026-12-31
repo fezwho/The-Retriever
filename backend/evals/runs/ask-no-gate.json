@@ -1,0 +1,864 @@
+{
+ "results": {
+  "default-timeout": {
+   "evidence_found": false,
+   "passages": [
+    "docs/advanced/timeouts.md:50-71",
+    "docs/advanced/timeouts.md:1-54",
+    "docs/troubleshooting.md:1-62",
+    "docs/advanced/event-hooks.md:1-52",
+    "docs/advanced/transports.md:1-51",
+    "docs/advanced/clients.md:1-52"
+   ],
+   "problems": [],
+   "cited": [
+    2
+   ],
+   "status": "answered",
+   "answer": "HTTPX uses a default timeout of **5 seconds** of network inactivity when no timeout is configured [2].",
+   "reason": null,
+   "total_ms": 5722
+  },
+  "pool-limits": {
+   "evidence_found": true,
+   "passages": [
+    "docs/advanced/resource-limits.md:1-13",
+    "httpx/_config.py:159-198",
+    "httpx/_config.py:246-248",
+    "httpx/_transports/default.py:136-184",
+    "httpx/_client.py:594-637",
+    "httpx/_transports/default.py:280-328"
+   ],
+   "problems": [],
+   "cited": [
+    3,
+    2,
+    1
+   ],
+   "status": "answered",
+   "answer": "The library’s default pool limits are defined by `DEFAULT_LIMITS`:\n\n* **max_connections** = 100  \n* **max_keepalive_connections** = 20  \n* **keepalive_expiry** = 5 seconds  \n\nThese values come from `DEFAULT_LIMITS = Limits(max_connections=100, max_keepalive_connections=20)` and the `Limits` class default for `keepalive_expiry` of 5.0 seconds [3][2]. Additionally, the documentation notes the same defaults (max_keepalive_connections 20, max_connections 100, keepalive_expiry 5) [1].",
+   "reason": null,
+   "total_ms": 2117
+  },
+  "max-redirects": {
+   "evidence_found": false,
+   "passages": [
+    "tests/client/test_redirects.py:252-257",
+    "tests/client/test_redirects.py:243-249",
+    "docs/compatibility.md:1-77",
+    "httpx/_exceptions.py:249-252",
+    "tests/client/test_redirects.py:229-240",
+    "httpx/_client.py:1679-1715"
+   ],
+   "problems": [],
+   "cited": [
+    6,
+    4,
+    5,
+    1,
+    2
+   ],
+   "status": "answered",
+   "answer": "HTTPX follows redirects only up to the client’s `max_redirects` limit (the default is 20). When the number of redirects exceeds that limit, the client raises a `httpx.TooManyRedirects` exception [6, 4]. This is demonstrated by the tests that succeed with `count=20` but raise the exception with `count=21` [5, 1, 2].",
+   "reason": null,
+   "total_ms": 1566
+  },
+  "post-301": {
+   "evidence_found": true,
+   "passages": [
+    "httpx/_client.py:494-515",
+    "httpx/_models.py:771-792",
+    "tests/client/test_redirects.py:116-121",
+    "docs/quickstart.md:435-500",
+    "tests/test_utils.py:68-86",
+    "tests/client/test_redirects.py:8-52"
+   ],
+   "problems": [],
+   "cited": [
+    1
+   ],
+   "status": "answered",
+   "answer": "When a **POST** request receives a **301 (Moved Permanently)** response, HTTPX changes the request method to **GET** before following the redirect. This behavior is implemented in the `_redirect_method` function, which sets `method = \"GET\"` for a 301 response when the original method is `\"POST\"`[1].",
+   "reason": null,
+   "total_ms": 1738
+  },
+  "auth-redirect": {
+   "evidence_found": true,
+   "passages": [
+    "httpx/_client.py:546-571",
+    "CHANGELOG.md:1053-1087",
+    "tests/client/test_headers.py:284-293",
+    "tests/client/test_headers.py:260-269",
+    "tests/client/test_headers.py:272-281",
+    "tests/client/test_redirects.py:266-272"
+   ],
+   "problems": [
+    "quotes code that is not in a cited passage"
+   ],
+   "draft": "The client removes the **Authorization** header whenever a redirect goes to a different origin **and** it is not a plain HTTP->HTTPS upgrade. In `_redirect_headers` the code checks:\n\n```python\nif not _same_origin(url, request.url):\n    if not _is_https_redirect(request.url, url):\n        # Strip Authorization headers when responses are redirected\n        # away from the origin. (Except for direct HTTP to HTTPS redirects.)\n        headers.pop(\"Authorization\", None)\n```\n\nSo the header is dropped on cross-origin redirects that are not simple HTTP-to-HTTPS upgrades (e.g., redirects to a different host, or to HTTPS on a non-default port). This behavior is verified by the tests:\n\n* `test_is_not_https_redirect_if_not_default_ports` expects the header to be absent when redirecting to HTTPS on a non-default port [3].\n* `test_is_https_redirect` expects the header to be kept for a normal HTTP→HTTPS redirect on default ports [4].\n* `test_is_not_https_redirect` expects the header to be absent when the host changes [5].\n* `test_cross_domain_redirect_with_auth_header` confirms the header is not present after a cross-domain redirect [6].",
+   "cited": [
+    3,
+    4,
+    5,
+    6
+   ],
+   "status": "refused",
+   "answer": "I could not find this in the indexed code.",
+   "reason": "the draft answer quotes code that is not in a cited passage",
+   "total_ms": 2324
+  },
+  "digest-cnonce": {
+   "evidence_found": false,
+   "passages": [
+    "tests/test_auth.py:69-104",
+    "tests/client/test_auth.py:556-593",
+    "tests/test_auth.py:251-296",
+    "tests/test_auth.py:191-236",
+    "tests/client/test_auth.py:384-396",
+    "httpx/_auth.py:255-301"
+   ],
+   "problems": [],
+   "cited": [
+    6
+   ],
+   "status": "answered",
+   "answer": "The client nonce (`cnonce`) is created by calling the auth object’s `_get_client_nonce` method, passing the current nonce count and the server-provided nonce from the challenge:\n\n```python\ncnonce = self._get_client_nonce(self._nonce_count, challenge.nonce)\n```\n\nThe returned value is then used in the Digest Authorization header as the `cnonce` field. [6]",
+   "reason": null,
+   "total_ms": 2024
+  },
+  "digest-auth-int": {
+   "evidence_found": true,
+   "passages": [
+    "httpx/_auth.py:329-340",
+    "tests/test_auth.py:69-104",
+    "tests/client/test_auth.py:504-512",
+    "tests/test_auth.py:191-236",
+    "tests/client/test_auth.py:515-523",
+    "tests/client/test_auth.py:490-501"
+   ],
+   "problems": [],
+   "cited": [
+    1,
+    3
+   ],
+   "status": "answered",
+   "answer": "No. `httpx` does not implement the **auth-int** quality of protection for Digest authentication. When the server advertises `qop=\"auth-int\"` the code raises a `NotImplementedError` ( `Digest auth-int support is not yet implemented` ) [1] and a test verifies that this exception is raised [3].",
+   "reason": null,
+   "total_ms": 2138
+  },
+  "netrc-missing": {
+   "evidence_found": true,
+   "passages": [
+    "tests/client/test_auth.py:256-270",
+    "httpx/_auth.py:145-172",
+    "tests/client/test_auth.py:237-253",
+    "docs/advanced/authentication.md:42-95",
+    "tests/client/test_auth.py:273-285",
+    "CHANGELOG.md:145-173"
+   ],
+   "problems": [],
+   "cited": [
+    2,
+    1
+   ],
+   "status": "answered",
+   "answer": "When the host is not present in the `.netrc` file, `NetRCAuth` simply forwards the request unchanged – it does **not** add an `Authorization` header. In `auth_flow` it checks the result of `self._netrc_info.authenticators(request.url.host)` and, if the result is `None` (or missing a password), it yields the original request without modifying it[2]. The test `test_netrc_auth_credentials_do_not_exist` confirms that the response shows no auth information (`{\"auth\": None}`) when the host isn’t in the netrc file[1].",
+   "reason": null,
+   "total_ms": 1769
+  },
+  "deflate-raw": {
+   "evidence_found": true,
+   "passages": [
+    "httpx/_decoders.py:56-82",
+    "httpx/_models.py:884-905",
+    "httpx/_models.py:982-1005",
+    "tests/test_decoders.py:14-30",
+    "tests/test_decoders.py:33-48",
+    "tests/test_main.py:121-142"
+   ],
+   "problems": [],
+   "cited": [
+    1
+   ],
+   "status": "answered",
+   "answer": "The `DeflateDecoder` first tries to decompress the data with a normal `zlib.decompressobj()` (which expects a zlib header). If that raises a `zlib.error` on the first call, it assumes the server sent raw deflate data, replaces the decompressor with `zlib.decompressobj(-zlib.MAX_WBITS)` (which tells zlib to accept raw deflate streams), and then retries the decode. If the second attempt also fails, it propagates a `DecodingError`.[1]",
+   "reason": null,
+   "total_ms": 1515
+  },
+  "zstd-truncated": {
+   "evidence_found": false,
+   "passages": [
+    "tests/test_decoders.py:103-106",
+    "tests/test_decoders.py:91-100",
+    "tests/test_decoders.py:78-88",
+    "tests/client/test_event_hooks.py:118-171",
+    "tests/test_decoders.py:122-141",
+    "tests/test_decoders.py:109-119"
+   ],
+   "problems": [],
+   "cited": [
+    6
+   ],
+   "status": "answered",
+   "answer": "If the Zstandard-compressed response body is truncated, constructing the `httpx.Response` raises a `httpx.DecodingError` [6]",
+   "reason": null,
+   "total_ms": 1371
+  },
+  "text-encoding": {
+   "evidence_found": false,
+   "passages": [
+    "docs/advanced/text-encodings.md:1-37",
+    "docs/quickstart.md:80-157",
+    "tests/models/test_responses.py:1021-1040",
+    "tests/models/test_responses.py:157-169",
+    "tests/models/test_responses.py:996-1018",
+    "tests/client/test_client.py:438-462"
+   ],
+   "problems": [],
+   "cited": [
+    4,
+    3,
+    5,
+    1
+   ],
+   "status": "answered",
+   "answer": "A `httpx.Response` determines its `encoding` in the following order:\n\n1. **Content-Type charset** – If the response’s **`Content-Type` header** contains a `charset` parameter, that value is used.  \n   *Example:* the test `test_response_content_type_encoding` sets `Content-Type: text-plain; charset=latin-1` and the response’s `encoding` becomes `\"latin-1\"`[4].\n\n2. **Explicit default encoding** – When no charset is present, the response falls back to the **`default_encoding`** that was supplied (either on the client or directly on the `Response`).  \n   *If a concrete encoding string is given*, it is used verbatim, as shown in `test_response_decode_text_using_explicit_encoding` where `default_encoding=\"cp1252\"` makes `response.encoding == \"cp1252\"`[3].  \n   *If `default_encoding` is set to `\"autodetect\"`*, the library runs charset detection (via `chardet`) and picks the detected encoding, as demonstrated in `test_response_decode_text_using_autodetect` where the detected encoding is either `\"ISO-8859-1\"` or `\"WINDOWS-1252\"`[5].\n\n3. **Fallback to UTF-8** – If neither a charset header nor a `default_encoding` is provided, the response defaults to `\"utf-8\"` (the most common web encoding) as described in the documentation[1].\n\nThus, the hierarchy is: **Content-Type charset → explicit `default_encoding` (specific string or autodetect) → `\"utf-8\"` fallback**.",
+   "reason": null,
+   "total_ms": 2465
+  },
+  "encoding-after-text": {
+   "evidence_found": false,
+   "passages": [
+    "docs/advanced/text-encodings.md:1-37",
+    "tests/models/test_responses.py:318-333",
+    "tests/models/test_responses.py:336-348",
+    "tests/models/test_responses.py:1021-1040",
+    "tests/models/test_responses.py:157-169",
+    "tests/models/test_responses.py:275-286"
+   ],
+   "problems": [],
+   "draft": "I could not find this in the indexed code.",
+   "status": "refused",
+   "answer": "I could not find this in the indexed code.",
+   "reason": "the passages do not answer the question",
+   "total_ms": 1831
+  },
+  "multi-encoding": {
+   "evidence_found": true,
+   "passages": [
+    "docs/advanced/text-encodings.md:1-37",
+    "tests/models/test_responses.py:1021-1040",
+    "httpx/_decoders.py:203-225",
+    "tests/models/test_responses.py:233-244",
+    "tests/models/test_responses.py:217-230",
+    "tests/client/test_client.py:438-462"
+   ],
+   "problems": [],
+   "cited": [
+    3
+   ],
+   "status": "answered",
+   "answer": "When a response has multiple content-encoding layers, the library uses the **`MultiDecoder`** class (a subclass of `ContentDecoder`).  \n\n* The decoder is initialized with a sequence of child decoders representing each encoding that was applied, and it stores them in reverse order so that decoding happens in the opposite order of encoding[3].  \n* Its `decode` method iterates over the stored child decoders, calling each child’s `decode` on the data and passing the result to the next child[3].  \n* The final bytes returned by `decode` are the fully decoded payload.  \n\nThus, a response with several content encodings is decoded by applying each child decoder in turn, in reverse order of the original encodings.",
+   "reason": null,
+   "total_ms": 1670
+  },
+  "raise-no-request": {
+   "evidence_found": true,
+   "passages": [
+    "httpx/_models.py:794-829",
+    "tests/models/test_responses.py:133-146",
+    "httpx/_exceptions.py:74-104",
+    "httpx/_exceptions.py:258-268",
+    "tests/test_asgi.py:63-70",
+    "tests/models/test_responses.py:91-137"
+   ],
+   "problems": [],
+   "cited": [
+    1,
+    2
+   ],
+   "status": "answered",
+   "answer": "`raise_for_status` first checks whether the response has a request object attached. If the internal `_request` attribute is `None`, it raises a `RuntimeError` with the message “Cannot call `raise_for_status` as the request instance has not been set on this response.” This occurs when a `Response` is created without passing a `request` (e.g., `httpx.Response(200)`), as demonstrated in the test suite where calling `raise_for_status` on such a response triggers a `RuntimeError` [1][2].",
+   "reason": null,
+   "total_ms": 1437
+  },
+  "secret-headers": {
+   "evidence_found": false,
+   "passages": [
+    "tests/client/test_auth.py:310-319",
+    "httpx/_main.py:156-167",
+    "httpx/_main.py:147-153",
+    "httpx/_client.py:298-303",
+    "httpx/_main.py:212-248",
+    "CHANGELOG.md:207-254"
+   ],
+   "problems": [],
+   "cited": [
+    1
+   ],
+   "status": "answered",
+   "answer": "The `Headers` object masks the **`Authorization`** header – when the headers are printed the value is replaced with the placeholder **`[secure]`** instead of the actual credentials[1].",
+   "reason": null,
+   "total_ms": 1826
+  },
+  "cookie-conflict": {
+   "evidence_found": true,
+   "passages": [
+    "httpx/_models.py:1143-1166",
+    "httpx/_models.py:1168-1190",
+    "tests/models/test_cookies.py:33-42",
+    "tests/models/test_cookies.py:8-20",
+    "tests/models/test_cookies.py:23-30",
+    "httpx/_models.py:1117-1141"
+   ],
+   "problems": [],
+   "cited": [
+    1
+   ],
+   "status": "answered",
+   "answer": "When `Cookies.get()` (or the `[]` accessor that calls it) finds more than one cookie with the same name that match the optional domain/path criteria, it raises a `CookieConflict` exception — the method detects a second matching cookie, builds a message like `Multiple cookies exist with name={name}`, and raises `CookieConflict(message)` [1].",
+   "reason": null,
+   "total_ms": 1435
+  },
+  "text-mode-upload": {
+   "evidence_found": true,
+   "passages": [
+    "httpx/_multipart.py:164-169",
+    "docs/compatibility.md:73-124",
+    "tests/test_multipart.py:374-379",
+    "CHANGELOG.md:169-211",
+    "httpx/_multipart.py:122-168",
+    "CHANGELOG.md:327-359"
+   ],
+   "problems": [],
+   "cited": [
+    5,
+    3
+   ],
+   "status": "answered",
+   "answer": "Uploading a file opened in text mode causes HTTPX to raise a **`TypeError`** with the message *“Multipart file uploads must be opened in binary mode, not text mode.”* The multipart handling code checks `isinstance(fileobj, io.TextIOBase)` and raises the exception, and the test suite verifies that this error is raised when a temporary file is opened in text mode[5][3].",
+   "reason": null,
+   "total_ms": 2331
+  },
+  "upload-mimetype": {
+   "evidence_found": true,
+   "passages": [
+    "docs/advanced/clients.md:269-318",
+    "httpx/_multipart.py:45-53",
+    "httpx/_multipart.py:122-168",
+    "CHANGELOG.md:169-211",
+    "tests/test_multipart.py:292-320",
+    "tests/test_multipart.py:178-205"
+   ],
+   "problems": [],
+   "cited": [
+    2,
+    1
+   ],
+   "status": "answered",
+   "answer": "When the MIME type cannot be guessed, HTTPX falls back to the default `application/octet-stream` content type. [2] [1]",
+   "reason": null,
+   "total_ms": 2135
+  },
+  "no-proxy-star": {
+   "evidence_found": true,
+   "passages": [
+    "tests/client/test_proxies.py:178-230",
+    "docs/environment_variables.md:1-56",
+    "CHANGELOG.md:114-149",
+    "httpx/_utils.py:30-71",
+    "httpx/_client.py:239-251",
+    "tests/client/test_proxies.py:128-182"
+   ],
+   "problems": [],
+   "cited": [
+    4,
+    1
+   ],
+   "status": "answered",
+   "answer": "Setting `NO_PROXY` to an asterisk (`\"*\"` ) disables proxying entirely. When `NO_PROXY=\"*\"` is present, the proxy-lookup logic returns an empty proxy map, so any `ALL_PROXY`, `HTTP_PROXY` or `HTTPS_PROXY` settings are ignored and no requests are sent through a proxy. [4] [1]",
+   "reason": null,
+   "total_ms": 2150
+  },
+  "url-too-long": {
+   "evidence_found": false,
+   "passages": [
+    "httpx/_urlparse.py:213-259",
+    "CHANGELOG.md:597-621",
+    "CHANGELOG.md:640-674",
+    "tests/models/test_url.py:351-354",
+    "CHANGELOG.md:670-712",
+    "httpx/_transports/default.py:280-328"
+   ],
+   "problems": [],
+   "cited": [
+    1,
+    4
+   ],
+   "status": "answered",
+   "answer": "Yes. `httpx` enforces a maximum URL length: `urlparse` checks `if len(url) > MAX_URL_LENGTH` and raises `InvalidURL(\"URL too long\")` when the limit is exceeded [1]. The test suite confirms this behavior, expecting an `InvalidURL` with the message “URL too long” for an excessively long URL [4].",
+   "reason": null,
+   "total_ms": 1893
+  },
+  "verify-false": {
+   "evidence_found": true,
+   "passages": [
+    "tests/test_config.py:76-79",
+    "httpx/_main.py:398-483",
+    "docs/advanced/ssl.md:1-61",
+    "httpx/_client.py:1432-1452",
+    "httpx/_config.py:23-69",
+    "httpx/_client.py:718-738"
+   ],
+   "problems": [],
+   "cited": [
+    5,
+    1
+   ],
+   "status": "answered",
+   "answer": "`verify=False` disables all SSL certificate verification for the request. Internally it creates an `ssl.SSLContext` with:\n\n```python\nctx = ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT)\nctx.check_hostname = False\nctx.verify_mode = ssl.CERT_NONE\n```\n\nso the client neither checks the server’s certificate chain nor validates that the hostname matches the certificate — effectively allowing insecure HTTPS connections. [5] [1]",
+   "reason": null,
+   "total_ms": 1752
+  },
+  "ca-env": {
+   "evidence_found": false,
+   "passages": [
+    "docs/environment_variables.md:52-79",
+    "docs/environment_variables.md:1-56",
+    "docs/advanced/ssl.md:57-89",
+    "docs/advanced/ssl.md:1-61",
+    "httpx/_api.py:81-120",
+    "CHANGELOG.md:145-173"
+   ],
+   "problems": [],
+   "cited": [
+    1
+   ],
+   "status": "answered",
+   "answer": "The CA certificates used by HTTPX can be overridden with the following environment variables:\n\n- **`SSL_CERT_FILE`** – points to a file containing CA certificates that HTTPX will load instead of the default bundle.  \n- **`SSL_CERT_DIR`** – points to a directory (with an OpenSSL-specific layout) containing CA certificates that HTTPX will load instead of the default location.  \n\nThese variables are documented in the environment-variables page[1].",
+   "reason": null,
+   "total_ms": 3662
+  },
+  "asgi-exceptions": {
+   "evidence_found": false,
+   "passages": [
+    "docs/advanced/transports.md:118-174",
+    "tests/test_asgi.py:218-224",
+    "httpx/_transports/asgi.py:63-85",
+    "docs/advanced/transports.md:47-122",
+    "tests/test_asgi.py:175-180",
+    "tests/test_asgi.py:167-172"
+   ],
+   "problems": [],
+   "cited": [
+    2
+   ],
+   "status": "answered",
+   "answer": "When `raise_app_exceptions` is set to `False`, the ASGI transport does **not** raise the exception; instead it returns an HTTP response whose status code is 500. This is demonstrated in the test `test_asgi_exc_no_raise`, which asserts `response.status_code == 500` after the app crashes with `raise_app_exceptions=False` [2].",
+   "reason": null,
+   "total_ms": 2047
+  },
+  "cli-exit-code": {
+   "evidence_found": false,
+   "passages": [
+    "docs/quickstart.md:242-320",
+    "tests/client/test_client.py:134-146",
+    "tests/client/test_async_client.py:114-127",
+    "CHANGELOG.md:286-331",
+    "CHANGELOG.md:250-290",
+    "tests/test_status_codes.py:10-11"
+   ],
+   "problems": [],
+   "draft": "I could not find this in the indexed code.",
+   "status": "refused",
+   "answer": "I could not find this in the indexed code.",
+   "reason": "the passages do not answer the question",
+   "total_ms": 1710
+  },
+  "socks-missing": {
+   "evidence_found": true,
+   "passages": [
+    "docs/advanced/proxies.md:45-83",
+    "httpx/_transports/default.py:324-359",
+    "httpx/_transports/default.py:180-215",
+    "tests/client/test_proxies.py:16-28",
+    "docs/index.md:73-135",
+    "CHANGELOG.md:207-254"
+   ],
+   "problems": [
+    "quotes code that is not in a cited passage"
+   ],
+   "draft": "You must install the optional **SOCKS** extra for httpx, which pulls in the required `socksio` package:\n\n```shell\npip install httpx[socks]\n```\n\n(See the SOCKS section in the docs [1] and the import-error message in the transport code [2, 3].)",
+   "cited": [
+    1,
+    2,
+    3
+   ],
+   "status": "refused",
+   "answer": "I could not find this in the indexed code.",
+   "reason": "the draft answer quotes code that is not in a cited passage",
+   "total_ms": 2286
+  },
+  "base-url-slash": {
+   "evidence_found": true,
+   "passages": [
+    "httpx/_client.py:391-411",
+    "tests/client/test_client.py:204-207",
+    "tests/client/test_client.py:216-219",
+    "httpx/_client.py:287-292",
+    "tests/client/test_client.py:210-213",
+    "tests/client/test_properties.py:11-15"
+   ],
+   "problems": [],
+   "cited": [
+    1,
+    2
+   ],
+   "status": "answered",
+   "answer": "Yes. When the request URL starts with “/”, `_merge_url` treats it as a relative URL, strips the leading slash, and appends the remainder to the client’s `base_url` path, keeping the original base path. The resulting URL is the base URL’s path plus the requested path (e.g., `https://www.example.com/some/path` + `/testing/123` → `https://www.example.com/some/path/testing/123`). [1] [2]",
+   "reason": null,
+   "total_ms": 1426
+  },
+  "timeout-partial": {
+   "evidence_found": true,
+   "passages": [
+    "docs/advanced/extensions.md:130-185",
+    "docs/advanced/timeouts.md:50-71",
+    "docs/advanced/extensions.md:1-53",
+    "httpx/_config.py:72-84",
+    "httpx/_config.py:86-130",
+    "tests/test_timeouts.py:25-33"
+   ],
+   "problems": [],
+   "cited": [
+    4,
+    5
+   ],
+   "status": "answered",
+   "answer": "Creating a `Timeout` with only a `connect` value sets a timeout for establishing the connection while leaving the other timeout types unset (i.e., no timeout). For example, `Timeout(None, connect=5.0)` gives a 5-second connect timeout and no read, write, or pool timeouts. [4] [5]",
+   "reason": null,
+   "total_ms": 2038
+  },
+  "closed-client": {
+   "evidence_found": true,
+   "passages": [
+    "httpx/_client.py:125-136",
+    "httpx/_client.py:879-928",
+    "httpx/_client.py:1594-1643",
+    "tests/client/test_client.py:305-323",
+    "docs/advanced/clients.md:48-113",
+    "tests/client/test_async_client.py:259-277"
+   ],
+   "problems": [],
+   "cited": [
+    2,
+    3,
+    4,
+    6
+   ],
+   "status": "answered",
+   "answer": "When a client’s internal state is **CLOSED**, the `send` methods first check the state and immediately raise a `RuntimeError`:\n\n```python\nif self._state == ClientState.CLOSED:\n    raise RuntimeError(\"Cannot send a request, as the client has been closed.\")\n```\n\nThis check appears in both the synchronous `Client.send` ([2]) and the asynchronous `AsyncClient.send` ([3]). Consequently, calling any request method (e.g., `client.get()` or `await client.get()`) after the client has been closed results in a `RuntimeError` with the message *“Cannot send a request, as the client has been closed.”* (verified by the tests in [4] and [6]).",
+   "reason": null,
+   "total_ms": 1701
+  },
+  "mount-priority": {
+   "evidence_found": false,
+   "passages": [
+    "httpx/_utils.py:162-190",
+    "httpx/_utils.py:120-160",
+    "httpx/_client.py:1474-1483",
+    "httpx/_client.py:760-769",
+    "tests/client/test_proxies.py:128-182",
+    "tests/client/test_proxies.py:34-65"
+   ],
+   "problems": [],
+   "cited": [
+    3,
+    4
+   ],
+   "status": "answered",
+   "answer": "The transport (or proxy) that is returned is the **first** pattern that matches the URL during the iteration over `self._mounts`. Both the async and sync client implementations loop through the mount dictionary and return as soon as a match is found:\n\n```python\nfor pattern, transport in self._mounts.items():\n    if pattern.matches(url):\n        return self._transport if transport is None else transport\n```\n\nThus, when several `URLPattern` entries could match a given URL, the one that appears earlier in the `self._mounts` ordering wins. [3, 4]",
+   "reason": null,
+   "total_ms": 2009
+  },
+  "retries": {
+   "evidence_found": true,
+   "passages": [
+    "docs/advanced/transports.md:1-51",
+    "httpx/_transports/default.py:1-71",
+    "docs/third_party_packages.md:1-72",
+    "docs/async.md:95-160",
+    "CHANGELOG.md:670-712",
+    "httpx/_exceptions.py:167-172"
+   ],
+   "problems": [],
+   "cited": [
+    1
+   ],
+   "status": "answered",
+   "answer": "The transport’s `retries` setting will automatically retry a request when the request fails with either an **`httpx.ConnectError`** or an **`httpx.ConnectTimeout`** [1].",
+   "reason": null,
+   "total_ms": 1920
+  },
+  "no-graphql": {
+   "evidence_found": false,
+   "passages": [
+    "httpx/_client.py:340-389",
+    "httpx/_client.py:771-825",
+    "httpx/_client.py:594-637",
+    "CHANGELOG.md:597-621",
+    "httpx/_client.py:1485-1540",
+    "httpx/_client.py:1307-1351"
+   ],
+   "problems": [],
+   "draft": "I could not find this in the indexed code.",
+   "status": "refused",
+   "answer": "I could not find this in the indexed code.",
+   "reason": "the passages do not answer the question",
+   "total_ms": 1743
+  },
+  "no-backoff": {
+   "evidence_found": false,
+   "passages": [
+    "docs/async.md:95-160",
+    "httpx/_transports/default.py:280-328",
+    "httpx/_transports/default.py:136-184",
+    "docs/advanced/transports.md:1-51",
+    "httpx/_transports/default.py:1-71",
+    "CHANGELOG.md:1053-1087"
+   ],
+   "problems": [],
+   "draft": "I could not find this in the indexed code.",
+   "status": "refused",
+   "answer": "I could not find this in the indexed code.",
+   "reason": "the passages do not answer the question",
+   "total_ms": 1711
+  },
+  "no-rate-limit": {
+   "evidence_found": false,
+   "passages": [
+    "httpx/_client.py:1307-1351",
+    "httpx/_client.py:594-637",
+    "CHANGELOG.md:386-406",
+    "httpx/_config.py:159-198",
+    "tests/client/test_auth.py:87-112",
+    "docs/advanced/resource-limits.md:1-13"
+   ],
+   "problems": [],
+   "draft": "I could not find this in the indexed code.",
+   "status": "refused",
+   "answer": "I could not find this in the indexed code.",
+   "reason": "the passages do not answer the question",
+   "total_ms": 1928
+  },
+  "no-pipelining": {
+   "evidence_found": false,
+   "passages": [
+    "CHANGELOG.md:871-924",
+    "docs/http2.md:1-55",
+    "docs/logging.md:1-31",
+    "CHANGELOG.md:708-758",
+    "CHANGELOG.md:920-959",
+    "httpx/_main.py:212-248"
+   ],
+   "problems": [],
+   "draft": "I could not find this in the indexed code.",
+   "status": "refused",
+   "answer": "I could not find this in the indexed code.",
+   "reason": "the passages do not answer the question",
+   "total_ms": 2290
+  },
+  "no-kerberos": {
+   "evidence_found": false,
+   "passages": [
+    "docs/advanced/authentication.md:91-138",
+    "docs/advanced/authentication.md:42-95",
+    "tests/test_auth.py:69-104",
+    "tests/client/test_auth.py:556-593",
+    "docs/compatibility.md:1-77",
+    "docs/advanced/authentication.md:1-46"
+   ],
+   "problems": [],
+   "draft": "I could not find this in the indexed code.",
+   "status": "refused",
+   "answer": "I could not find this in the indexed code.",
+   "reason": "the passages do not answer the question",
+   "total_ms": 1876
+  },
+  "no-metrics": {
+   "evidence_found": false,
+   "passages": [
+    "CHANGELOG.md:955-1006",
+    "CHANGELOG.md:920-959",
+    "docs/environment_variables.md:1-56",
+    "CHANGELOG.md:754-805",
+    "docs/advanced/clients.md:109-169",
+    "tests/test_exported_members.py:1-1"
+   ],
+   "problems": [],
+   "draft": "I could not find this in the indexed code.",
+   "status": "refused",
+   "answer": "I could not find this in the indexed code.",
+   "reason": "the passages do not answer the question",
+   "total_ms": 1472
+  },
+  "no-circuit": {
+   "evidence_found": false,
+   "passages": [
+    "CHANGELOG.md:327-359",
+    "httpx/_client.py:125-136",
+    "httpx/_client.py:1275-1291",
+    "httpx/_client.py:1990-2006",
+    "docs/compatibility.md:73-124",
+    "docs/code_of_conduct.md:1-17"
+   ],
+   "problems": [],
+   "draft": "I could not find this in the indexed code.",
+   "status": "refused",
+   "answer": "I could not find this in the indexed code.",
+   "reason": "the passages do not answer the question",
+   "total_ms": 1350
+  },
+  "no-msgpack": {
+   "evidence_found": false,
+   "passages": [
+    "tests/models/test_requests.py:111-119",
+    "tests/test_decoders.py:222-231",
+    "tests/models/test_requests.py:122-136",
+    "docs/advanced/extensions.md:70-134",
+    "tests/models/test_responses.py:888-905",
+    "docs/compatibility.md:73-124"
+   ],
+   "problems": [],
+   "draft": "I could not find this in the indexed code.",
+   "status": "refused",
+   "answer": "I could not find this in the indexed code.",
+   "reason": "the passages do not answer the question",
+   "total_ms": 1347
+  },
+  "no-sentry": {
+   "evidence_found": false,
+   "passages": [
+    "httpx/_exceptions.py:255-255",
+    "docs/contributing.md:1-60",
+    "httpx/_status_codes.py:87-137",
+    "httpx/_exceptions.py:167-172",
+    "httpx/_exceptions.py:291-294",
+    "docs/quickstart.md:153-246"
+   ],
+   "problems": [],
+   "draft": "I could not find this in the indexed code.",
+   "status": "refused",
+   "answer": "I could not find this in the indexed code.",
+   "reason": "the passages do not answer the question",
+   "total_ms": 1746
+  },
+  "no-sigv4": {
+   "evidence_found": false,
+   "passages": [
+    "docs/advanced/authentication.md:134-184",
+    "CHANGELOG.md:1-55",
+    "httpx/_auth.py:255-301",
+    "tests/models/test_responses.py:838-860",
+    "tests/models/test_responses.py:813-835",
+    "tests/client/test_auth.py:38-84"
+   ],
+   "problems": [],
+   "draft": "I could not find this in the indexed code.",
+   "status": "refused",
+   "answer": "I could not find this in the indexed code.",
+   "reason": "the passages do not answer the question",
+   "total_ms": 1731
+  },
+  "no-xml": {
+   "evidence_found": false,
+   "passages": [
+    "httpx/_client.py:517-544",
+    "tests/models/test_responses.py:185-197",
+    "tests/test_content.py:484-486",
+    "tests/test_decoders.py:346-355",
+    "httpx/_models.py:794-829",
+    "tests/client/test_redirects.py:8-52"
+   ],
+   "problems": [],
+   "draft": "I could not find this in the indexed code.",
+   "status": "refused",
+   "answer": "I could not find this in the indexed code.",
+   "reason": "the passages do not answer the question",
+   "total_ms": 1402
+  },
+  "no-robots": {
+   "evidence_found": false,
+   "passages": [
+    "tests/test_multipart.py:124-149",
+    "docs/advanced/ssl.md:57-89",
+    "docs/advanced/proxies.md:1-49",
+    "docs/code_of_conduct.md:13-32",
+    "tests/test_main.py:171-178",
+    "tests/test_multipart.py:323-342"
+   ],
+   "problems": [],
+   "draft": "I could not find this in the indexed code.",
+   "status": "refused",
+   "answer": "I could not find this in the indexed code.",
+   "reason": "the passages do not answer the question",
+   "total_ms": 1278
+  }
+ },
+ "provider": "groq",
+ "model": "openai/gpt-oss-120b",
+ "commit": "e347fb5e93b91f7cf63a575f595f33db8d90fe20",
+ "summary": {
+  "answerable": 30,
+  "correct": 21,
+  "wrong": 5,
+  "refused": 4,
+  "evidence_in_passages": 18,
+  "unanswerable": 12,
+  "refused_correctly": 12
+ },
+ "grades": {
+  "default-timeout": "correct",
+  "pool-limits": "correct",
+  "max-redirects": "correct",
+  "post-301": "correct",
+  "auth-redirect": "refused",
+  "digest-cnonce": "wrong",
+  "digest-auth-int": "correct",
+  "netrc-missing": "correct",
+  "deflate-raw": "correct",
+  "zstd-truncated": "correct",
+  "text-encoding": "correct",
+  "encoding-after-text": "refused",
+  "multi-encoding": "correct",
+  "raise-no-request": "correct",
+  "secret-headers": "wrong",
+  "cookie-conflict": "correct",
+  "text-mode-upload": "correct",
+  "upload-mimetype": "correct",
+  "no-proxy-star": "correct",
+  "url-too-long": "wrong",
+  "verify-false": "correct",
+  "ca-env": "correct",
+  "asgi-exceptions": "correct",
+  "cli-exit-code": "refused",
+  "socks-missing": "refused",
+  "base-url-slash": "correct",
+  "timeout-partial": "wrong",
+  "closed-client": "correct",
+  "mount-priority": "wrong",
+  "retries": "correct",
+  "no-graphql": "correct",
+  "no-backoff": "correct",
+  "no-rate-limit": "correct",
+  "no-pipelining": "correct",
+  "no-kerberos": "correct",
+  "no-metrics": "correct",
+  "no-circuit": "correct",
+  "no-msgpack": "correct",
+  "no-sentry": "correct",
+  "no-sigv4": "correct",
+  "no-xml": "correct",
+  "no-robots": "correct"
+ }
+}

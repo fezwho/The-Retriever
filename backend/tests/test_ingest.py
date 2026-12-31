@@ -10,6 +10,7 @@ from app.db import SessionLocal
 from app.embedding import embed_dense
 from app.ingest import ingest_repo
 from app.models import Repo, RepoFile
+from app.repo_walk import INDEX_VERSION
 
 
 class LocalRepo:
@@ -142,6 +143,6 @@ async def test_a_crash_midway_never_leaves_a_file_marked_as_indexed(repo, monkey
 
 async def test_a_new_index_version_invalidates_every_file(repo, monkeypatch):
     await repo.ingest()
-    monkeypatch.setattr("app.repo_walk.INDEX_VERSION", 2)
+    monkeypatch.setattr("app.repo_walk.INDEX_VERSION", INDEX_VERSION + 1)
     saved = await repo.ingest()
     assert (saved.stats["files_embedded"], saved.stats["files_reused"]) == (3, 0)

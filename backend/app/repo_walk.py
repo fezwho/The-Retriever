@@ -24,6 +24,7 @@ SKIP_NAMES = {"package-lock.json", "yarn.lock", "pnpm-lock.yaml", "poetry.lock",
 SECRET_EXT = {".pem", ".key", ".p12", ".pfx"}
 TEXT_EXT = set(EXT) | {
     ".md",
+    ".mdx",
     ".rst",
     ".txt",
     ".toml",
@@ -46,7 +47,7 @@ TEXT_EXT = set(EXT) | {
 }
 MAX_FILE_BYTES = 200_000
 MAX_FILES = 5000
-INDEX_VERSION = 1  # raise it when chunking or the embedded text changes, so every file is indexed again
+INDEX_VERSION = 2  # raise it when chunking or the embedded text changes, so every file is indexed again
 
 
 def file_hash(redacted: str) -> str:

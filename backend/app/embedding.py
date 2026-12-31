@@ -1,4 +1,5 @@
 import re
+from concurrent.futures import ThreadPoolExecutor
 from functools import lru_cache
 
 from fastembed import SparseTextEmbedding, TextEmbedding
@@ -15,7 +16,7 @@ def _dense_model() -> TextEmbedding:
     return TextEmbedding(
         model_name=settings.code_embed_model,
         cache_dir=settings.model_cache_dir,
-        threads=settings.embed_threads,
+        threads=1,  # one core per text, and embed_dense runs many texts at once
     )
 
 
@@ -46,7 +47,15 @@ def chunk_text(c: CodeChunk) -> str:
 
 
 def embed_dense(texts: list[str]) -> list[list[float]]:
-    return [v.tolist() for v in _dense_model().embed(texts, batch_size=16)]
+    """One text per run. A batch is padded to its longest text, and spreading one run over all cores scales worse
+    than giving each core its own text. The vectors are the same (see DECISIONS.md)."""
+    model = _dense_model()  # loaded here, so that the threads share it
+
+    def embed(text: str) -> list[float]:
+        return next(iter(model.embed([text], batch_size=1))).tolist()
+
+    with ThreadPoolExecutor(settings.embed_threads) as pool:
+        return list(pool.map(embed, texts))
 
 
 def embed_sparse(texts: list[str]) -> list[tuple[list[int], list[float]]]:

@@ -52,3 +52,31 @@ def test_line_endings_do_not_change_hashes_or_chunks(tmp_path):
         (root / "a.py").write_bytes(PY.replace("\n", ending).encode())
         results.append(chunk_repo(root)[:2])
     assert results[0] == results[1]
+
+
+def test_every_line_with_content_is_in_a_chunk():
+    long_class = 'class Big:\n    """What Big is for."""\n\n    LIMIT = 5\n\n' + "".join(
+        f"    def m{i}(self):\n        return {i} + {i} + {i} + {i}\n\n" for i in range(60)
+    )
+    python = "import os\n\n\ndef f():\n    return 1\n\n\nTIMEOUT = 5\n\n\n" + long_class + "\nAFTER = Big()\n"
+    typescript = TS + '\ntest("adds", () => {\n  expect(add(1, 2)).toBe(3);\n});\n\nexport const LIMIT = 5;\n'
+    for source, language in ((python, "python"), (typescript, "typescript")):
+        chunks = chunk_code("x", source, language)
+        covered = {n for c in chunks for n in range(c.start_line, c.end_line + 1)}
+        lost = [line for n, line in enumerate(source.split("\n"), 1) if n not in covered and line.strip(" ;})")]
+        assert lost == []
+        lines = source.split("\n")
+        for c in chunks:  # citations depend on these line numbers
+            assert c.text.split("\n")[0].strip() == lines[c.start_line - 1].strip()
+            assert c.text.split("\n")[-1].strip() == lines[c.end_line - 1].strip()
+    header = next(c for c in chunk_code("x", python, "python") if c.kind == "class_header")
+    assert "What Big is for." in header.text and "LIMIT = 5" in header.text
+
+
+def test_a_doc_comment_stays_with_its_function():
+    source = (
+        "const a = 1; // about a\n/** Adds. */\n// @pure\nexport function add() {}\n\n// alone\n\nfunction sub() {}\n"
+    )
+    by_symbol = {c.symbol: c for c in chunk_code("m.ts", source, "typescript")}
+    assert by_symbol["add"].text.startswith("/** Adds. */") and by_symbol["add"].start_line == 2
+    assert by_symbol["sub"].start_line == 8

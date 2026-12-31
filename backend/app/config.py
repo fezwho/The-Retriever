@@ -10,7 +10,7 @@ class Settings(BaseSettings):
     embed_model: str = "nomic-embed-text"
     code_embed_model: str = "jinaai/jina-embeddings-v2-base-code"
 
-    embed_threads: int = os.cpu_count() or 1  # all logical cores; the ONNX default uses physical cores only
+    embed_threads: int = os.cpu_count() or 1  # texts embedded at the same time, each on one core
 
     model_cache_dir: str = "data/models"
     code_collection: str = "code_chunks"
@@ -29,7 +29,7 @@ class Settings(BaseSettings):
     qdrant_path: str = "data/qdrant"  # on-disk index folder, relative to where you run Python
     collection: str = "documents"
     top_k: int = 3
-    rerank_gate: float = -6.5  # calibrated on ms-marco-MiniLM-L-6-v2 logits; recalibrate if the model or corpus changes
+    rerank_gate: float = -6.5  # v1 PDF chat only, calibrated on that corpus; it does not hold for code
 
     # 127.0.0.1, not localhost: Windows tries IPv6 first, which costs 2 s per connection
     database_url: str = "postgresql+asyncpg://retriever:retriever_dev@127.0.0.1:5432/retriever"

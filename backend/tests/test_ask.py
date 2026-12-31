@@ -76,12 +76,17 @@ async def test_a_grounded_answer_streams_every_event_in_order(client, repo_id, p
     assert set(data["done"]["timings_ms"]) == {"retrieve", "rerank", "first_token", "generate", "total"}
 
 
-async def test_irrelevant_passages_refuse_without_calling_the_model(client, repo_id, pipeline):
-    pipeline.passages = [passage(score=-11.0)]
+async def test_no_passages_refuse_without_calling_the_model(client, repo_id, pipeline):
+    pipeline.passages = []
     events = await ask_api(client, repo_id)
     assert [name for name, _ in events] == ["sources", "done"]
     assert events[0][1]["passages"] == [] and events[1][1]["status"] == "refused"
     assert pipeline.messages is None
+
+
+async def test_a_low_reranker_score_does_not_hide_a_passage(client, repo_id, pipeline):
+    pipeline.passages = [passage(score=-10.0)]
+    assert dict(await ask_api(client, repo_id))["done"]["status"] == "answered"
 
 
 @pytest.mark.parametrize("reply", ["It just works.", "See [7].", "See [1]:\n```\nself._state = OPEN\n```"])
