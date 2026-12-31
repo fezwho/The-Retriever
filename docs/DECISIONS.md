@@ -36,7 +36,7 @@ Append new entries at the top of the relevant section: decision, alternatives, e
 
 ## Impact view
 - **Search only, no language model**: about 0.3 s, free, and the text of an issue never leaves the machine.
-- **Files are ranked by their best chunk in hybrid search.** Rule set beforehand: switch only for a net gain of 10 of 120 queries at hit@3. Source files only, httpx commits: hybrid best chunk 106, hybrid with summed ranks 104, dense best 103, dense summed 101. Moving files named in the text to the top changed hit@3 by 0 (hit@1 73 to 75), so they are labelled instead of promoted.
+- **Files are ranked by their best chunk in hybrid search.** Rule set beforehand: switch only for a net gain of 10 of 120 queries at hit@3. Source files only, httpx commits: hybrid best chunk 106, hybrid with summed ranks 104, dense best 103, dense summed 101. Moving files named in the text to the top changed hit@3 by 0 (hit@1 73 to 75), so they are labelled instead of promoted. `run_code_eval.py` now reports this ranking as `impact` (run `phase-3`: hit@1 75, hit@3 106). Its hybrid row moved by 1 to 2 queries against the first baseline although the content is the same, so differences that small are index noise.
 - Limits of those numbers: the labels contain only source files, the queries are commit messages rather than issues, and it is one repo. They must not be quoted as accuracy on real issues.
 - **Tests, docs and config are listed apart**, since a changelog matches almost any issue text.
 - **Reviewer marks are stored with the text and the commit**, so they can become a real eval set later.

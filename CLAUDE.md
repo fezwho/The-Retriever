@@ -62,8 +62,8 @@ Tests use database `retriever_test` and Qdrant collection `code_chunks_test` (se
 - Phase 0 done (tag `phase-0`): `docker compose up -d` brings up postgres, qdrant, a one-shot migration, the API and the worker, all healthy. The Phase 2 ask endpoint works live, inside Docker too (answer eval still open).
 - Phase 1 done so far: job lease, one active ingest per repo, step timings, length-sorted batches, incremental re-index, `build_code_eval.py`, `run_code_eval.py`, httpx baseline. Next: the hand-verified query set, then retrieval improvements, then a TypeScript repo.
 - Ingest of `encode/httpx`: 10m14s (was 22m40s), of which dense embedding is 7m54s. Target is under 5 minutes.
-- Phase 3 features done: repo list, file explorer, Monaco viewer, streaming Ask with citation chips, search palette (Ctrl+K), import graph, impact view, Playwright smoke test. Not tagged yet: checkpoint and demo recording are open.
-- Known gaps: root `README.md` still describes v1; model caches exist twice (`data/models` and `backend/data/models`, because paths are relative to where Python runs).
+- Phase 3 done (tag `phase-3`): repo list, file explorer, Monaco viewer, streaming Ask with citation chips, search palette (Ctrl+K), import graph, impact view, Playwright smoke test. README rewritten with measured numbers. Demo recording is open.
+- Known gaps: model caches exist twice (`data/models` and `backend/data/models`, because paths are relative to where Python runs).
 - TypeScript chunking is only covered by a unit test. Run it on a real TS repo before trusting it.
 
 ## Interview prep track

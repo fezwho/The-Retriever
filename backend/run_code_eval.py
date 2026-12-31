@@ -5,6 +5,8 @@ python run_code_eval.py <repo_id> <eval.jsonl> <label>
 A query's rank is the position of the first labelled file among the distinct files returned.
 "popular" is a baseline that ignores the query and always returns the files that are most often the answer.
 It has seen the labels, so it is as strong as such a guess can be. Search has to beat it to mean anything.
+"impact" is the ranking of the impact view: hybrid without tests, docs and config. The labels hold only source files,
+so part of its lead over hybrid comes from how the eval was built. Compare it with "popular", not with hybrid.
 """
 
 import asyncio
@@ -17,6 +19,7 @@ from pathlib import Path
 
 from app import codeindex
 from app.db import SessionLocal
+from app.impact import is_source
 from app.models import Repo
 
 MODES, KS, DEPTH = ("dense", "bm25", "hybrid"), (1, 3, 5, 10), 10
@@ -49,11 +52,14 @@ async def main(repo_id: str, eval_path: str, label: str) -> None:
     if {r["indexed_commit"] for r in rows} != {commit}:
         sys.exit(f"the eval was built for another commit than the indexed one ({commit})")
 
-    index, ranks = codeindex.RepoIndex(repo_id), {m: [] for m in MODES}
+    index, ranks = codeindex.RepoIndex(repo_id), {m: [] for m in (*MODES, "impact")}
     ranks["popular"] = [file_rank(popular(rows), set(r["files"])) for r in rows]
     for row in rows:
         for mode in MODES:
-            ranks[mode].append(file_rank(await index.search(row["query"], mode, k=CHUNKS), set(row["files"])))
+            hits, answers = await index.search(row["query"], mode, k=CHUNKS), set(row["files"])
+            ranks[mode].append(file_rank(hits, answers))
+            if mode == "hybrid":
+                ranks["impact"].append(file_rank([h for h in hits if is_source(h["path"])], answers))
 
     groups = {
         "all": list(range(len(rows))),
