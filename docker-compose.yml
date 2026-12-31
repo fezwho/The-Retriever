@@ -73,6 +73,7 @@ services:
   worker:
     <<: *backend
     command: ["python", "-m", "app.worker"]
+    restart: on-failure  # the job of a killed worker is claimed again, and fails for good after 3 attempts
     environment:
       <<: *backend-env
       WORKER_HEARTBEAT_FILE: /tmp/worker-alive

@@ -1,0 +1,1076 @@
+{
+ "label": "zod",
+ "repo": "https://github.com/colinhacks/zod",
+ "commit": "43ef1883df72bf73116cd49c5f9e5be057a6ced1",
+ "eval": "code-zod.jsonl",
+ "n": 120,
+ "summary": {
+  "all/dense": {
+   "hit@1": 0.35,
+   "hit@3": 0.6666666666666666,
+   "hit@5": 0.7666666666666667,
+   "hit@10": 0.8666666666666667,
+   "mrr@10": 0.5332142857142858
+  },
+  "all/bm25": {
+   "hit@1": 0.15,
+   "hit@3": 0.48333333333333334,
+   "hit@5": 0.5833333333333334,
+   "hit@10": 0.7166666666666667,
+   "mrr@10": 0.3390343915343915
+  },
+  "all/hybrid": {
+   "hit@1": 0.2833333333333333,
+   "hit@3": 0.6166666666666667,
+   "hit@5": 0.75,
+   "hit@10": 0.8416666666666667,
+   "mrr@10": 0.4703670634920635
+  },
+  "all/impact": {
+   "hit@1": 0.5166666666666667,
+   "hit@3": 0.7666666666666667,
+   "hit@5": 0.8416666666666667,
+   "hit@10": 0.9166666666666666,
+   "mrr@10": 0.6516501322751324
+  },
+  "all/popular": {
+   "hit@1": 0.35,
+   "hit@3": 0.55,
+   "hit@5": 0.65,
+   "hit@10": 0.7833333333333333,
+   "mrr@10": 0.47391203703703705
+  },
+  "identifier/dense": {
+   "hit@1": 0.4117647058823529,
+   "hit@3": 0.7843137254901961,
+   "hit@5": 0.8431372549019608,
+   "hit@10": 0.9411764705882353,
+   "mrr@10": 0.6160364145658264
+  },
+  "identifier/bm25": {
+   "hit@1": 0.21568627450980393,
+   "hit@3": 0.5882352941176471,
+   "hit@5": 0.6470588235294118,
+   "hit@10": 0.803921568627451,
+   "mrr@10": 0.4146436352318705
+  },
+  "identifier/hybrid": {
+   "hit@1": 0.3137254901960784,
+   "hit@3": 0.7058823529411765,
+   "hit@5": 0.8235294117647058,
+   "hit@10": 0.8823529411764706,
+   "mrr@10": 0.5241830065359477
+  },
+  "identifier/impact": {
+   "hit@1": 0.6470588235294118,
+   "hit@3": 0.8431372549019608,
+   "hit@5": 0.8823529411764706,
+   "hit@10": 0.9411764705882353,
+   "mrr@10": 0.7456115779645192
+  },
+  "identifier/popular": {
+   "hit@1": 0.3333333333333333,
+   "hit@3": 0.5882352941176471,
+   "hit@5": 0.7843137254901961,
+   "hit@10": 0.8431372549019608,
+   "mrr@10": 0.48597105508870214
+  },
+  "plain text/dense": {
+   "hit@1": 0.30434782608695654,
+   "hit@3": 0.5797101449275363,
+   "hit@5": 0.7101449275362319,
+   "hit@10": 0.8115942028985508,
+   "mrr@10": 0.4719979296066253
+  },
+  "plain text/bm25": {
+   "hit@1": 0.10144927536231885,
+   "hit@3": 0.4057971014492754,
+   "hit@5": 0.5362318840579711,
+   "hit@10": 0.6521739130434783,
+   "mrr@10": 0.2831492983666897
+  },
+  "plain text/hybrid": {
+   "hit@1": 0.2608695652173913,
+   "hit@3": 0.5507246376811594,
+   "hit@5": 0.6956521739130435,
+   "hit@10": 0.8115942028985508,
+   "mrr@10": 0.43059006211180123
+  },
+  "plain text/impact": {
+   "hit@1": 0.42028985507246375,
+   "hit@3": 0.7101449275362319,
+   "hit@5": 0.8115942028985508,
+   "hit@10": 0.8985507246376812,
+   "mrr@10": 0.5822003680699332
+  },
+  "plain text/popular": {
+   "hit@1": 0.36231884057971014,
+   "hit@3": 0.5217391304347826,
+   "hit@5": 0.5507246376811594,
+   "hit@10": 0.7391304347826086,
+   "mrr@10": 0.4649988497814585
+  }
+ },
+ "ranks": [
+  {
+   "query": "fix(v4): align record keys and intersection strictness with TypeScript",
+   "dense": 2,
+   "bm25": 6,
+   "hybrid": 3,
+   "impact": 1,
+   "popular": 1
+  },
+  {
+   "query": "Widen literal inputs in property check types",
+   "dense": 1,
+   "bm25": 2,
+   "hybrid": 1,
+   "impact": 1,
+   "popular": 2
+  },
+  {
+   "query": "fix(v4): restore catch handling for absent object keys (#5937)",
+   "dense": 9,
+   "bm25": 2,
+   "hybrid": 6,
+   "impact": 3,
+   "popular": 1
+  },
+  {
+   "query": "feat(locale): Add Yoruba (yo) locale",
+   "dense": 3,
+   "bm25": 2,
+   "hybrid": 3,
+   "impact": 2,
+   "popular": 9
+  },
+  {
+   "query": "fix(v4): omit internal format names for includes/startsWith/endsWith in toJSONSchema",
+   "dense": 4,
+   "bm25": null,
+   "hybrid": 6,
+   "impact": 4,
+   "popular": 5
+  },
+  {
+   "query": "fix(v4): forward a child's issues without spreading them into push()",
+   "dense": 1,
+   "bm25": 3,
+   "hybrid": 2,
+   "impact": 1,
+   "popular": 1
+  },
+  {
+   "query": "fix: Fix error details for tuples with extraneous elements",
+   "dense": 1,
+   "bm25": 6,
+   "hybrid": 2,
+   "impact": 1,
+   "popular": 1
+  },
+  {
+   "query": "perf: reduce validation and schema allocation overhead",
+   "dense": 3,
+   "bm25": null,
+   "hybrid": 5,
+   "impact": 3,
+   "popular": 1
+  },
+  {
+   "query": "feat(json-schema): run `override` before the unrepresentable error",
+   "dense": 1,
+   "bm25": 4,
+   "hybrid": 3,
+   "impact": 1,
+   "popular": 3
+  },
+  {
+   "query": "fix(locales): improve Dutch (nl) localization",
+   "dense": null,
+   "bm25": 4,
+   "hybrid": 8,
+   "impact": 5,
+   "popular": null
+  },
+  {
+   "query": "fix(v4): wait on a node a concurrent async visit still holds",
+   "dense": 2,
+   "bm25": 1,
+   "hybrid": 2,
+   "impact": 1,
+   "popular": null
+  },
+  {
+   "query": "allow non-overwriting extends with refinements. 4.3.1",
+   "dense": 2,
+   "bm25": null,
+   "hybrid": 3,
+   "impact": 2,
+   "popular": 2
+  },
+  {
+   "query": "fix(v4): make record input keys optional when the value can fill them",
+   "dense": 1,
+   "bm25": 1,
+   "hybrid": 1,
+   "impact": 1,
+   "popular": 1
+  },
+  {
+   "query": "fix(v4): stop shared nodes from doubling the issue count per level",
+   "dense": 3,
+   "bm25": 4,
+   "hybrid": 4,
+   "impact": 3,
+   "popular": null
+  },
+  {
+   "query": "fix(v4): run a record's key schema on an own __proto__ key",
+   "dense": 2,
+   "bm25": 2,
+   "hybrid": 3,
+   "impact": 1,
+   "popular": 1
+  },
+  {
+   "query": "fix(v4): clone Map and Set in shallowClone to prevent shared state across .default() parses",
+   "dense": 1,
+   "bm25": 2,
+   "hybrid": 1,
+   "impact": 1,
+   "popular": 2
+  },
+  {
+   "query": "fix(v4): apply util.Writeable<T> in strictObject/looseObject for shape display parity",
+   "dense": 2,
+   "bm25": 1,
+   "hybrid": 2,
+   "impact": 2,
+   "popular": 4
+  },
+  {
+   "query": "fix(v4): match z.templateLiteral with string parts in linear time",
+   "dense": 2,
+   "bm25": null,
+   "hybrid": 5,
+   "impact": 3,
+   "popular": 1
+  },
+  {
+   "query": "fix(v4): validate the address, and return the string that was validated",
+   "dense": 4,
+   "bm25": 2,
+   "hybrid": 3,
+   "impact": 1,
+   "popular": 1
+  },
+  {
+   "query": "fix(types): declare record output and input as members, not base type arguments",
+   "dense": 6,
+   "bm25": 1,
+   "hybrid": 1,
+   "impact": 1,
+   "popular": 1
+  },
+  {
+   "query": "Fix numeric formats error messages to be inclusive",
+   "dense": 1,
+   "bm25": null,
+   "hybrid": 1,
+   "impact": 1,
+   "popular": 7
+  },
+  {
+   "query": "perf(v4): mark top-level factory calls as `/*@__PURE__*/` for tree-shaking",
+   "dense": 7,
+   "bm25": 2,
+   "hybrid": 3,
+   "impact": 3,
+   "popular": 2
+  },
+  {
+   "query": "fix(v4): report a capped union option on encode",
+   "dense": 1,
+   "bm25": 3,
+   "hybrid": 2,
+   "impact": 1,
+   "popular": 1
+  },
+  {
+   "query": "Add support for number literal and TypeScript's enum keys in `z.record`",
+   "dense": null,
+   "bm25": null,
+   "hybrid": null,
+   "impact": null,
+   "popular": 1
+  },
+  {
+   "query": "fix(v4): don't let format checks overwrite tighter min/max bounds",
+   "dense": 1,
+   "bm25": 7,
+   "hybrid": 2,
+   "impact": 1,
+   "popular": 7
+  },
+  {
+   "query": "feat(v4): expose stringbool truthy/falsy/case via _zod.bag",
+   "dense": 2,
+   "bm25": 3,
+   "hybrid": 2,
+   "impact": 1,
+   "popular": null
+  },
+  {
+   "query": "fix(v4): make size-based Set/File min/max inclusive; update snapshots\\n\\n- Set and File min()/max() now emit inclusive: true\\n- Aligns messages with Arrays (>= for min, <= for max)\\n- Updates tests (inline snapshots) accordingly\\n\\nCloses #5091",
+   "dense": 1,
+   "bm25": null,
+   "hybrid": 1,
+   "impact": 1,
+   "popular": 7
+  },
+  {
+   "query": "feat(zod-core): add type property getter to schema instances for runtime type checking",
+   "dense": 2,
+   "bm25": 6,
+   "hybrid": 3,
+   "impact": 3,
+   "popular": 1
+  },
+  {
+   "query": "Remove interface from type enum",
+   "dense": 2,
+   "bm25": 4,
+   "hybrid": 3,
+   "impact": 2,
+   "popular": 1
+  },
+  {
+   "query": "fix(v4): skip a shape key that has no descriptor (#6684)",
+   "dense": 2,
+   "bm25": 2,
+   "hybrid": 3,
+   "impact": 2,
+   "popular": 2
+  },
+  {
+   "query": "Improve Hebrew localization for Zod error messages",
+   "dense": 3,
+   "bm25": 3,
+   "hybrid": 3,
+   "impact": 2,
+   "popular": null
+  },
+  {
+   "query": "Update inferred z.promise() type",
+   "dense": 6,
+   "bm25": null,
+   "hybrid": null,
+   "impact": 6,
+   "popular": 1
+  },
+  {
+   "query": "Make z.preprocess defer optionality to inner schema",
+   "dense": 3,
+   "bm25": null,
+   "hybrid": 4,
+   "impact": 1,
+   "popular": 1
+  },
+  {
+   "query": "fix(locales): remove literal \"undefined\" from lt and hy messages",
+   "dense": null,
+   "bm25": 4,
+   "hybrid": 5,
+   "impact": 4,
+   "popular": null
+  },
+  {
+   "query": "fix(v4): let the includes(position) pattern match at or after the offset",
+   "dense": 1,
+   "bm25": 2,
+   "hybrid": 1,
+   "impact": 1,
+   "popular": 7
+  },
+  {
+   "query": "fix(v4): list null in nullable enums in openapi-3.0 output",
+   "dense": 1,
+   "bm25": 3,
+   "hybrid": 1,
+   "impact": 1,
+   "popular": 3
+  },
+  {
+   "query": "fix(mini): export ZodMiniJSONSchema types to prevent TS4023",
+   "dense": 1,
+   "bm25": 1,
+   "hybrid": 1,
+   "impact": 1,
+   "popular": 8
+  },
+  {
+   "query": "Rename the JSON Schema `process` helper so bundler polyfills cannot collide",
+   "dense": 1,
+   "bm25": 3,
+   "hybrid": 2,
+   "impact": 1,
+   "popular": 3
+  },
+  {
+   "query": "feat(locales): add Hindi and Kannada locale support",
+   "dense": 1,
+   "bm25": null,
+   "hybrid": 1,
+   "impact": 1,
+   "popular": 9
+  },
+  {
+   "query": "Add Khmer locale support to Zod and update documentation",
+   "dense": 4,
+   "bm25": null,
+   "hybrid": 7,
+   "impact": 4,
+   "popular": 9
+  },
+  {
+   "query": "perf: move util.cached's accessor to a prototype",
+   "dense": 1,
+   "bm25": 2,
+   "hybrid": 1,
+   "impact": 1,
+   "popular": 1
+  },
+  {
+   "query": "Disallow unsound pick/omit on object schemas with refinements",
+   "dense": 1,
+   "bm25": null,
+   "hybrid": 2,
+   "impact": 1,
+   "popular": 2
+  },
+  {
+   "query": "fix(compile): unwind the doc indent when a child generator throws",
+   "dense": 1,
+   "bm25": 3,
+   "hybrid": 1,
+   "impact": 1,
+   "popular": null
+  },
+  {
+   "query": "Clean up regex, drop backreferences",
+   "dense": 2,
+   "bm25": 4,
+   "hybrid": 3,
+   "impact": 3,
+   "popular": null
+  },
+  {
+   "query": "feat(v4): expose the owning schema on check-originated issues",
+   "dense": 2,
+   "bm25": 3,
+   "hybrid": 2,
+   "impact": 1,
+   "popular": 1
+  },
+  {
+   "query": "test: add result verification to test cases",
+   "dense": null,
+   "bm25": null,
+   "hybrid": null,
+   "impact": 7,
+   "popular": 2
+  },
+  {
+   "query": "Fix optionality of schemas",
+   "dense": 1,
+   "bm25": 6,
+   "hybrid": 1,
+   "impact": 1,
+   "popular": 1
+  },
+  {
+   "query": "feat(lang): Added Gujarati locale",
+   "dense": null,
+   "bm25": null,
+   "hybrid": null,
+   "impact": null,
+   "popular": 9
+  },
+  {
+   "query": "fix(v4): defer recursive object index inference",
+   "dense": null,
+   "bm25": null,
+   "hybrid": null,
+   "impact": 6,
+   "popular": 1
+  },
+  {
+   "query": "Consolidate isTransforming logic",
+   "dense": 1,
+   "bm25": 1,
+   "hybrid": 1,
+   "impact": 1,
+   "popular": 3
+  },
+  {
+   "query": "chore: allow readonly arrays in `z.literal`",
+   "dense": null,
+   "bm25": null,
+   "hybrid": null,
+   "impact": null,
+   "popular": 6
+  },
+  {
+   "query": "Fix recursive object initialization errors with check() and other methods",
+   "dense": null,
+   "bm25": null,
+   "hybrid": null,
+   "impact": null,
+   "popular": 2
+  },
+  {
+   "query": "fix(v4): stop emitting a multipleOf that JSON Schema rejects",
+   "dense": 1,
+   "bm25": 9,
+   "hybrid": 2,
+   "impact": 1,
+   "popular": 5
+  },
+  {
+   "query": "perf(v4): lazy ZodError construction",
+   "dense": 1,
+   "bm25": 6,
+   "hybrid": 2,
+   "impact": 1,
+   "popular": null
+  },
+  {
+   "query": "fix: preserve undefined prefault outputs and object keys",
+   "dense": 4,
+   "bm25": 4,
+   "hybrid": 6,
+   "impact": 2,
+   "popular": 1
+  },
+  {
+   "query": "Fix `includes` method params typing to accept `string | $ZodCheckIncludesParams`",
+   "dense": 5,
+   "bm25": 2,
+   "hybrid": 3,
+   "impact": 3,
+   "popular": 4
+  },
+  {
+   "query": "fix(v4): stop Rollup warning about annotation tokens in comments",
+   "dense": null,
+   "bm25": null,
+   "hybrid": null,
+   "impact": null,
+   "popular": 2
+  },
+  {
+   "query": "Do not allow unsound pick/omit",
+   "dense": 7,
+   "bm25": null,
+   "hybrid": 6,
+   "impact": 1,
+   "popular": 2
+  },
+  {
+   "query": "Allow arbitary strings for JWT alg",
+   "dense": 3,
+   "bm25": null,
+   "hybrid": 5,
+   "impact": 3,
+   "popular": 2
+  },
+  {
+   "query": "fix(v4): toJSONSchema - add missing oneOf inside items in tuple conversion",
+   "dense": 5,
+   "bm25": 6,
+   "hybrid": 6,
+   "impact": 3,
+   "popular": 3
+  },
+  {
+   "query": "fix(v4)!: distinguish number and bigint formats at the type level",
+   "dense": 1,
+   "bm25": null,
+   "hybrid": 2,
+   "impact": 1,
+   "popular": 1
+  },
+  {
+   "query": "Avoid re-exported star modules",
+   "dense": 1,
+   "bm25": null,
+   "hybrid": 2,
+   "impact": 1,
+   "popular": null
+  },
+  {
+   "query": "Fix z.undefined() behavior in toJSONSchema",
+   "dense": 3,
+   "bm25": 5,
+   "hybrid": 6,
+   "impact": 3,
+   "popular": 3
+  },
+  {
+   "query": "RecordKeys shold only care about output",
+   "dense": 2,
+   "bm25": 1,
+   "hybrid": 1,
+   "impact": 1,
+   "popular": 1
+  },
+  {
+   "query": "feat(core): share `globalConfig` across module systems via `globalThis`",
+   "dense": 1,
+   "bm25": 2,
+   "hybrid": 1,
+   "impact": 1,
+   "popular": null
+  },
+  {
+   "query": "docs: note that the JSON Schema emitter reads static optin",
+   "dense": 2,
+   "bm25": 1,
+   "hybrid": 1,
+   "impact": 1,
+   "popular": 5
+  },
+  {
+   "query": "fix: add options to invalid discriminator errors",
+   "dense": 2,
+   "bm25": 1,
+   "hybrid": 1,
+   "impact": 1,
+   "popular": 1
+  },
+  {
+   "query": "Fix ZodType assignability issues",
+   "dense": 6,
+   "bm25": 10,
+   "hybrid": null,
+   "impact": 7,
+   "popular": 1
+  },
+  {
+   "query": "fix(fromJSONSchema): normalize input via JSON round-trip",
+   "dense": 2,
+   "bm25": 1,
+   "hybrid": 1,
+   "impact": 1,
+   "popular": null
+  },
+  {
+   "query": "feat(json-schema): accept a function for `unrepresentable`",
+   "dense": 1,
+   "bm25": 3,
+   "hybrid": 1,
+   "impact": 1,
+   "popular": 3
+  },
+  {
+   "query": "feat(locales): add turkmen (tk) locale",
+   "dense": 5,
+   "bm25": 2,
+   "hybrid": 4,
+   "impact": 2,
+   "popular": 9
+  },
+  {
+   "query": "refactor: share default when-clauses for size/length checks",
+   "dense": 1,
+   "bm25": null,
+   "hybrid": 1,
+   "impact": 1,
+   "popular": 7
+  },
+  {
+   "query": "feat(locale): Add Pashto (ps) locale support",
+   "dense": 4,
+   "bm25": 4,
+   "hybrid": 5,
+   "impact": 3,
+   "popular": 9
+  },
+  {
+   "query": "Preserve callsites in parse stack traces",
+   "dense": 10,
+   "bm25": 6,
+   "hybrid": null,
+   "impact": 7,
+   "popular": 4
+  },
+  {
+   "query": "fix(v4): write each async tuple rest element to its own index",
+   "dense": 1,
+   "bm25": 2,
+   "hybrid": 1,
+   "impact": 1,
+   "popular": 1
+  },
+  {
+   "query": "Fix dual package hazard for `globalRegistry`",
+   "dense": 1,
+   "bm25": 1,
+   "hybrid": 1,
+   "impact": 1,
+   "popular": null
+  },
+  {
+   "query": "Remove global File interface",
+   "dense": 1,
+   "bm25": 1,
+   "hybrid": 1,
+   "impact": 1,
+   "popular": 1
+  },
+  {
+   "query": "Drop id uniqueness enforcement at registry level",
+   "dense": 2,
+   "bm25": 8,
+   "hybrid": 4,
+   "impact": 2,
+   "popular": 3
+  },
+  {
+   "query": "Generalize numeric key handling",
+   "dense": 9,
+   "bm25": 2,
+   "hybrid": 4,
+   "impact": 4,
+   "popular": 1
+  },
+  {
+   "query": "fix(v4): let bundlers tree-shake locales out of the default import",
+   "dense": null,
+   "bm25": 9,
+   "hybrid": null,
+   "impact": null,
+   "popular": null
+  },
+  {
+   "query": "fix(v4): support v3-style single-arg z.record(valueType)",
+   "dense": 1,
+   "bm25": 2,
+   "hybrid": 1,
+   "impact": 1,
+   "popular": 4
+  },
+  {
+   "query": "fix(locales): improve french translation",
+   "dense": null,
+   "bm25": null,
+   "hybrid": null,
+   "impact": null,
+   "popular": null
+  },
+  {
+   "query": "Update z.function() type to support array input",
+   "dense": 2,
+   "bm25": null,
+   "hybrid": 4,
+   "impact": 2,
+   "popular": 4
+  },
+  {
+   "query": "3.25.27. Use  for override. Add .value to ZodLiteral.",
+   "dense": 1,
+   "bm25": 1,
+   "hybrid": 1,
+   "impact": 1,
+   "popular": 1
+  },
+  {
+   "query": "Add tests, use ReadonlyArray",
+   "dense": 2,
+   "bm25": 6,
+   "hybrid": 4,
+   "impact": 2,
+   "popular": 4
+  },
+  {
+   "query": "Add `.chain()` to incorporate external functions into Zod's method chain",
+   "dense": 8,
+   "bm25": null,
+   "hybrid": null,
+   "impact": 10,
+   "popular": 4
+  },
+  {
+   "query": "Standardize string format continuability",
+   "dense": 4,
+   "bm25": 2,
+   "hybrid": 4,
+   "impact": 4,
+   "popular": 1
+  },
+  {
+   "query": "perf(v4): report Standard Schema issues without constructing a ZodError",
+   "dense": 2,
+   "bm25": 1,
+   "hybrid": 1,
+   "impact": 1,
+   "popular": 1
+  },
+  {
+   "query": "Do not continue parsing in ZodPipe if issues exists. Closes #4926.",
+   "dense": 1,
+   "bm25": 2,
+   "hybrid": 2,
+   "impact": 1,
+   "popular": 1
+  },
+  {
+   "query": "fix: update correct JSON Schema identifiers",
+   "dense": 4,
+   "bm25": null,
+   "hybrid": 7,
+   "impact": 5,
+   "popular": 3
+  },
+  {
+   "query": "fix: respect `abort: true` in `.refine()` for checks with `when` function",
+   "dense": 1,
+   "bm25": 1,
+   "hybrid": 1,
+   "impact": 1,
+   "popular": 1
+  },
+  {
+   "query": "Tighten cuid() regex and deprecate CUID v1",
+   "dense": 1,
+   "bm25": 1,
+   "hybrid": 1,
+   "impact": 1,
+   "popular": 1
+  },
+  {
+   "query": "fix(v4): skip a record key that converts to __proto__ at the write",
+   "dense": 2,
+   "bm25": 1,
+   "hybrid": 2,
+   "impact": 1,
+   "popular": 1
+  },
+  {
+   "query": "fix(v4): reconcile intersection keys in linear time",
+   "dense": 1,
+   "bm25": 5,
+   "hybrid": 2,
+   "impact": 1,
+   "popular": 1
+  },
+  {
+   "query": "Add includes position regex",
+   "dense": 2,
+   "bm25": 2,
+   "hybrid": 1,
+   "impact": 1,
+   "popular": 7
+  },
+  {
+   "query": "fix: use oneOf for discriminated unions in JSON Schema",
+   "dense": 2,
+   "bm25": 5,
+   "hybrid": 3,
+   "impact": 2,
+   "popular": 3
+  },
+  {
+   "query": "Add treeshaking discussion to docs",
+   "dense": null,
+   "bm25": null,
+   "hybrid": null,
+   "impact": null,
+   "popular": null
+  },
+  {
+   "query": "fix(v4): make prefixItems/draft-7 items respect minItems in fromJSONSchema",
+   "dense": 1,
+   "bm25": 3,
+   "hybrid": 2,
+   "impact": 1,
+   "popular": null
+  },
+  {
+   "query": "fix(v4): report date origin for numeric min/max bounds",
+   "dense": 8,
+   "bm25": null,
+   "hybrid": null,
+   "impact": 6,
+   "popular": 7
+  },
+  {
+   "query": "fix(v4): fix Khmer and Ukrainian locales",
+   "dense": null,
+   "bm25": null,
+   "hybrid": null,
+   "impact": null,
+   "popular": 9
+  },
+  {
+   "query": "Drop example and examples entirely",
+   "dense": null,
+   "bm25": null,
+   "hybrid": null,
+   "impact": null,
+   "popular": null
+  },
+  {
+   "query": "Fix: Iterate over keys in catchall object using \"in\" operator.",
+   "dense": null,
+   "bm25": 3,
+   "hybrid": 6,
+   "impact": 4,
+   "popular": 1
+  },
+  {
+   "query": "fix: discriminatedUnion encode() with codec discriminator",
+   "dense": 2,
+   "bm25": 7,
+   "hybrid": 2,
+   "impact": 1,
+   "popular": 1
+  },
+  {
+   "query": "fix: Add check for requiredKeys before assigning to json.required",
+   "dense": 6,
+   "bm25": 3,
+   "hybrid": 5,
+   "impact": 5,
+   "popular": 3
+  },
+  {
+   "query": "feat(instanceof): key the .properties() shape off the instance type",
+   "dense": 3,
+   "bm25": 2,
+   "hybrid": 2,
+   "impact": 1,
+   "popular": 4
+  },
+  {
+   "query": "perf(core): drop the seal and the per-key WeakSet from the lazy internals",
+   "dense": 2,
+   "bm25": 2,
+   "hybrid": 3,
+   "impact": 2,
+   "popular": 2
+  },
+  {
+   "query": "Add JSONType export (Fixes #5200)",
+   "dense": null,
+   "bm25": 8,
+   "hybrid": null,
+   "impact": 9,
+   "popular": null
+  },
+  {
+   "query": "perf(v4): prefix issue paths in place in the object JIT",
+   "dense": 1,
+   "bm25": 2,
+   "hybrid": 1,
+   "impact": 1,
+   "popular": 1
+  },
+  {
+   "query": "Loosen and expand metadata typing",
+   "dense": 2,
+   "bm25": null,
+   "hybrid": 3,
+   "impact": 2,
+   "popular": null
+  },
+  {
+   "query": "fix(json-schema): resolve tuple minItems past transform and catch in input mode",
+   "dense": 1,
+   "bm25": 2,
+   "hybrid": 2,
+   "impact": 1,
+   "popular": 5
+  },
+  {
+   "query": "fix(JSONSchema): add type for enum",
+   "dense": 2,
+   "bm25": null,
+   "hybrid": 3,
+   "impact": 2,
+   "popular": 1
+  },
+  {
+   "query": "Update Italian locale error messages for validation",
+   "dense": 9,
+   "bm25": null,
+   "hybrid": null,
+   "impact": 8,
+   "popular": null
+  },
+  {
+   "query": "fix(v4): refine optin into a three-rung ladder, retire the fallback payload flag",
+   "dense": 3,
+   "bm25": 3,
+   "hybrid": 4,
+   "impact": 2,
+   "popular": 1
+  },
+  {
+   "query": "fix(json-schema): keep __proto__ keys as own properties in schema conversion",
+   "dense": 2,
+   "bm25": 7,
+   "hybrid": 4,
+   "impact": 1,
+   "popular": 3
+  },
+  {
+   "query": "fix(v4): escape non-string enum values in template literal patterns",
+   "dense": 1,
+   "bm25": 2,
+   "hybrid": 1,
+   "impact": 1,
+   "popular": 1
+  },
+  {
+   "query": "fix(v4): remove the 100-issue cap on replayed issues",
+   "dense": 4,
+   "bm25": 4,
+   "hybrid": 3,
+   "impact": 3,
+   "popular": null
+  },
+  {
+   "query": "fix: apply description and default metadata to enum, const, and not schemas in fromJSONSchema",
+   "dense": 2,
+   "bm25": 2,
+   "hybrid": 2,
+   "impact": 1,
+   "popular": null
+  },
+  {
+   "query": "fix(v4): enforce RFC 1035 length limits in regexes.domain",
+   "dense": 1,
+   "bm25": 3,
+   "hybrid": 1,
+   "impact": 1,
+   "popular": null
+  },
+  {
+   "query": "fix(v4): stop the cycle walk from firing a default factory",
+   "dense": 4,
+   "bm25": 3,
+   "hybrid": 6,
+   "impact": 2,
+   "popular": null
+  },
+  {
+   "query": "bench: measure what a runtime island's leaked indent cost the generated source",
+   "dense": 1,
+   "bm25": 1,
+   "hybrid": 1,
+   "impact": 1,
+   "popular": null
+  }
+ ]
+}

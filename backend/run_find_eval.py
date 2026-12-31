@@ -1,6 +1,6 @@
-"""Does search bring up the passage that holds the answer? Uses the search, reranker and gate of the ask endpoint.
+"""Does search bring up the passage that holds the answer? Uses the search and reranker of the ask endpoint.
 
-python run_find_eval.py <repo_id> <eval.jsonl> <label>
+python run_find_eval.py <repo_id> <eval.jsonl> <label> [source folder, if the clone is only inside Docker]
 
 Each question lists quotes, any of which answers it. A question counts when a passage shown to the model holds one.
 Tune on the -dev set only. The other sets are for confirming a change once, otherwise they stop being a fair check.
@@ -33,7 +33,7 @@ def label_problems(rows: list[dict], root: Path) -> list[str]:
     ]
 
 
-async def main(repo_id: str, eval_path: str, label: str) -> None:
+async def main(repo_id: str, eval_path: str, label: str, source_dir: str = "") -> None:
     rows = [json.loads(line) for line in Path(eval_path).read_text(encoding="utf-8").splitlines()]  # noqa: ASYNC240
     async with SessionLocal() as s:
         repo = await s.get(Repo, uuid.UUID(repo_id))
@@ -41,7 +41,7 @@ async def main(repo_id: str, eval_path: str, label: str) -> None:
         sys.exit("the repo is not indexed")
     if {r["indexed_commit"] for r in rows} != {repo.stats.get("commit")}:
         sys.exit("the eval was built for another commit than the indexed one")
-    if problems := label_problems(rows, Path(settings.repos_dir) / repo_id):
+    if problems := label_problems(rows, Path(source_dir or f"{settings.repos_dir}/{repo_id}")):
         sys.exit("\n".join(problems))
     await find_passages(repo_id, "load the models")
     found, started = {}, time.perf_counter()

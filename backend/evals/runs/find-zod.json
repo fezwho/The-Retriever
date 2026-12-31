@@ -1,0 +1,27 @@
+{
+ "eval": "find-zod.jsonl",
+ "found": 15,
+ "questions": 30,
+ "by_kind": {
+  "source": "12/22",
+  "docs": "3/8"
+ },
+ "seconds_per_question": 3.33,
+ "missed": [
+  "cuid",
+  "csp-eval",
+  "circular-getter",
+  "message-and-error",
+  "bigint-message",
+  "sync-async",
+  "form-errors",
+  "errors-field",
+  "external-ref",
+  "numeric-enum",
+  "unknown-keys",
+  "env-booleans",
+  "input-in-errors",
+  "record-keys",
+  "skipped-refinement"
+ ]
+}

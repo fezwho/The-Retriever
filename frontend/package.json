@@ -9,6 +9,7 @@
     "lint": "eslint .",
     "test": "node --experimental-strip-types --test \"src/**/*.test.ts\"",
     "e2e": "playwright test",
+    "demo": "node demo/record.mjs",
     "preview": "vite preview"
   },
   "dependencies": {

@@ -7,17 +7,23 @@ from fastembed import SparseTextEmbedding, TextEmbedding
 from app.chunking import CodeChunk
 from app.config import settings
 
+# Memory grows with the square of the token count, and embedded data can be 5,000 tokens in 2,000 characters. Eight
+# texts run at once, so without a limit one such line gets the worker killed. Ordinary code stays below 900 tokens.
+MAX_TOKENS = 1024
+
 _ID = re.compile(r"[A-Za-z_][A-Za-z0-9_]*")
 _CAMEL = re.compile(r"([a-z0-9])([A-Z])")
 
 
 @lru_cache
 def _dense_model() -> TextEmbedding:
-    return TextEmbedding(
+    embedding = TextEmbedding(
         model_name=settings.code_embed_model,
         cache_dir=settings.model_cache_dir,
         threads=1,  # one core per text, and embed_dense runs many texts at once
     )
+    embedding.model.tokenizer.enable_truncation(MAX_TOKENS)  # fastembed has no option for this
+    return embedding
 
 
 @lru_cache

@@ -19,3 +19,6 @@ data/
 
 # personal Claude Code settings
 .claude/settings.local.json
+
+# personal project status document, not published
+status/

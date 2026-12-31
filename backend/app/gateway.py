@@ -15,7 +15,8 @@ BASE_URLS = {
     "gemini": "https://generativelanguage.googleapis.com/v1beta/openai",
     "openrouter": "https://openrouter.ai/api/v1",
 }
-TIMEOUT = httpx.Timeout(60.0, connect=10.0)
+CONNECT_SECONDS, READ_SECONDS = 5.0, 60.0
+FIRST_TOKEN_SECONDS = 10.0  # then the next provider gets its turn. Normal is 1 to 2 seconds.
 
 
 class GatewayError(Exception):
@@ -67,14 +68,17 @@ PROVIDERS = build_providers()
 
 async def stream_chat(messages: list[dict], temperature: float = 0.0) -> AsyncIterator[tuple[str, str]]:
     """Yields ("provider", name) once, then ("token", text) pieces."""
-    for p in PROVIDERS:
-        if not p.available():
-            continue
+    candidates = [p for p in PROVIDERS if p.available()]
+    for p in candidates:
+        # The last one may be slow: a late answer is better than none.
+        patience = READ_SECONDS if p is candidates[-1] else FIRST_TOKEN_SECONDS
+        deadline = time.monotonic() + patience
+        timeout = httpx.Timeout(patience, connect=CONNECT_SECONDS)
         payload = {"model": p.model, "messages": messages, "stream": True, "temperature": temperature}
         headers = {"Authorization": f"Bearer {p.api_key}"}
         started = False
         try:
-            async with httpx.AsyncClient(base_url=p.base_url, timeout=TIMEOUT) as client:
+            async with httpx.AsyncClient(base_url=p.base_url, timeout=timeout) as client:
                 async with client.stream("POST", "/chat/completions", json=payload, headers=headers) as r:
                     if r.status_code != 200:
                         body = (await r.aread()).decode(errors="replace")[:300]
@@ -82,6 +86,8 @@ async def stream_chat(messages: list[dict], temperature: float = 0.0) -> AsyncIt
                         p.penalize(r.status_code, r.headers.get("retry-after"))
                         continue
                     async for line in r.aiter_lines():
+                        if not started and time.monotonic() > deadline:
+                            break  # queued providers send keepalives, which the read timeout does not catch
                         if not line.startswith("data: "):
                             continue
                         data = line[6:]
@@ -97,7 +103,7 @@ async def stream_chat(messages: list[dict], temperature: float = 0.0) -> AsyncIt
                             yield "token", delta
             if started:
                 return
-            p.penalize()  # a 200 with no tokens counts as a failure
+            p.penalize()  # a 200 without text, or with none in time, counts as a failure
         except httpx.HTTPError as exc:
             if started:
                 raise GatewayError(f"{p.name} failed mid-stream: {exc}") from exc

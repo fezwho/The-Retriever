@@ -63,9 +63,10 @@ def window_chunks(
             size += len(lines[j]) + 1
             j += 1
         j = max(j, i + 1)  # a single huge line still advances
-        chunks.append(
-            CodeChunk(path, language, kind, symbol, start_line + i, start_line + j - 1, "\n".join(lines[i:j]))
-        )
+        # Only a single line can be longer: minified code or embedded data. Its end is dropped, because the language
+        # model would otherwise be sent all of it.
+        body = "\n".join(lines[i:j])[:MAX_CHARS]
+        chunks.append(CodeChunk(path, language, kind, symbol, start_line + i, start_line + j - 1, body))
         if j >= len(lines):
             break
         i = max(j - overlap_lines, i + 1)

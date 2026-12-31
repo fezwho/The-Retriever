@@ -1,4 +1,4 @@
-from app.chunking import chunk_code
+from app.chunking import MAX_CHARS, chunk_code
 from app.repo_walk import chunk_repo
 from app.secretscan import redact
 
@@ -80,3 +80,15 @@ def test_a_doc_comment_stays_with_its_function():
     by_symbol = {c.symbol: c for c in chunk_code("m.ts", source, "typescript")}
     assert by_symbol["add"].text.startswith("/** Adds. */") and by_symbol["add"].start_line == 2
     assert by_symbol["sub"].start_line == 8
+
+
+def test_no_chunk_is_larger_than_the_limit():
+    blob = "x" * 50_000
+    sources = {
+        "python": f'def f():\n    return "{blob}"\n\n\nDATA = "{blob}"\nLAST = 1\n',
+        "typescript": f'const a = () => "{blob}";\nconst data = "{blob}";\nconst last = 1;\n',
+    }
+    for language, source in sources.items():
+        chunks = chunk_code("x", source, language)
+        assert max(len(c.text) for c in chunks) <= MAX_CHARS
+        assert any("last" in c.text.lower() for c in chunks)
