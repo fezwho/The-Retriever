@@ -1,0 +1,20 @@
+{
+ "eval": "find-httpx-test.jsonl",
+ "found": 23,
+ "questions": 30,
+ "by_kind": {
+  "source": "10/15",
+  "docs": "9/10",
+  "tests": "4/5"
+ },
+ "seconds_per_question": 1.23,
+ "missed": [
+  "multipart-boundary",
+  "unknown-length",
+  "generator-twice",
+  "params-immutable",
+  "sync-client-async-body",
+  "manual-stream",
+  "test-certs"
+ ]
+}

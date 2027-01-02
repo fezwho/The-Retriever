@@ -1,1 +1,167 @@
-body { margin: 0; font-family: system-ui, sans-serif; }
+@import 'tailwindcss';
+@import '@fontsource-variable/geist/wght.css';
+@import '@fontsource-variable/geist-mono/wght.css';
+
+/* Gold means evidence: it marks verified citations and the lines they point to, and nothing else. */
+:root {
+  --bg: #131417;
+  --panel: #191a1e;
+  --raised: #222328;
+  --line: #2c2d33;
+  --ink: #ecebe6;
+  --muted: #a19f97;
+  --evidence: #e9b44c;
+  --evidence-soft: #e9b44c26;
+  --good: #7fc8a0;
+  --bad: #f08a7c;
+  color-scheme: dark;
+}
+:root[data-theme='light'] {
+  --bg: #f2f3f1;
+  --panel: #fbfbfa;
+  --raised: #e9eae7;
+  --line: #d9dad6;
+  --ink: #1b1c1f;
+  --muted: #5f615f;
+  --evidence: #8f5b00;
+  --evidence-soft: #ffd87a73;
+  --good: #1f7a4d;
+  --bad: #b3372a;
+  color-scheme: light;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-panel: var(--panel);
+  --color-raised: var(--raised);
+  --color-line: var(--line);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-evidence: var(--evidence);
+  --color-evidence-soft: var(--evidence-soft);
+  --color-good: var(--good);
+  --color-bad: var(--bad);
+  --font-sans: 'Geist Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'Geist Mono Variable', ui-monospace, Consolas, monospace;
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: 14px;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+  button:not(:disabled),
+  [role='treeitem'] {
+    cursor: pointer;
+  }
+  :focus-visible {
+    outline: 2px solid var(--ink);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--line) transparent;
+  }
+}
+
+/* The lines a citation points to, inside the editor. */
+.cited-line {
+  background: var(--evidence-soft);
+}
+.cited-gutter {
+  background: var(--evidence);
+  width: 3px !important;
+  margin-left: 3px;
+}
+
+.answer > * + * {
+  margin-top: 0.75rem;
+}
+.answer ul,
+.answer ol {
+  padding-left: 1.25rem;
+  list-style: disc;
+}
+.answer ol {
+  list-style: decimal;
+}
+.answer li + li {
+  margin-top: 0.35rem;
+}
+.answer h1,
+.answer h2,
+.answer h3 {
+  font-weight: 600;
+}
+.answer :not(pre) > code {
+  font-family: var(--font-mono);
+  font-size: 0.9em;
+  background: var(--raised);
+  border-radius: 4px;
+  padding: 0.1em 0.35em;
+  overflow-wrap: anywhere;
+}
+.answer pre {
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  line-height: 1.6;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 0.75rem;
+  overflow-x: auto;
+}
+
+@keyframes breathe {
+  50% {
+    opacity: 0.35;
+  }
+}
+.breathe {
+  animation: breathe 1.6s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+.react-flow__controls {
+  display: flex;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+.react-flow__controls-button {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  background: var(--panel);
+}
+.react-flow__controls-button:hover {
+  background: var(--raised);
+}
+.react-flow__controls-button svg {
+  width: 11px;
+  fill: var(--muted);
+}
+.react-flow__attribution {
+  background: transparent;
+  color: var(--muted);
+  font-size: 10px;
+}

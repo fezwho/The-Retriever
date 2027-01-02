@@ -1,6 +1,7 @@
-.venv
-data
-evals
-tests
-__pycache__
-.env
+# allowlist: anything not named here (.env, data, evals, tests) can never reach the image
+*
+!requirements.txt
+!alembic.ini
+!migrations
+!app
+**/__pycache__

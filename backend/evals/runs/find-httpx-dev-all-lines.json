@@ -1,0 +1,21 @@
+{
+ "eval": "find-httpx-dev.jsonl",
+ "found": 21,
+ "questions": 30,
+ "by_kind": {
+  "source": "20/29",
+  "docs": "1/1"
+ },
+ "seconds_per_question": 1.23,
+ "missed": [
+  "max-redirects",
+  "digest-cnonce",
+  "zstd-truncated",
+  "text-encoding",
+  "encoding-after-text",
+  "secret-headers",
+  "url-too-long",
+  "cli-exit-code",
+  "mount-priority"
+ ]
+}

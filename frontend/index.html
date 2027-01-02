@@ -4,7 +4,19 @@
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>frontend</title>
+    <meta name="color-scheme" content="dark light" />
+    <meta name="description" content="Ask questions about a codebase and get answers with checked, line-level citations." />
+    <title>The Retriever</title>
+    <script>
+      // before first paint, so the page never flashes the wrong theme
+      try {
+        const saved = localStorage.getItem('theme')
+        document.documentElement.dataset.theme =
+          saved ?? (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark')
+      } catch {
+        document.documentElement.dataset.theme = 'dark'
+      }
+    </script>
   </head>
   <body>
     <div id="root"></div>

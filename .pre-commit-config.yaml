@@ -1,0 +1,28 @@
+# Install once per clone: pre-commit install
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v6.0.0
+    hooks:
+      - id: check-added-large-files
+        args: [--maxkb=500]
+      - id: check-merge-conflict
+      - id: check-yaml
+      - id: detect-private-key
+      - id: end-of-file-fixer
+        exclude: ^backend/evals/
+      - id: trailing-whitespace
+        exclude: ^backend/evals/
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.17.8
+    hooks:
+      - id: ruff-check
+        args: [--fix]
+      - id: ruff-format
+  - repo: local
+    hooks:
+      - id: no-env-files
+        name: block .env files
+        language: fail
+        entry: .env files hold API keys and must never be committed
+        files: (^|/)\.env(\..+)?$
+        exclude: \.env\.example$

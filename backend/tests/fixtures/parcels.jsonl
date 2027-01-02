@@ -1,0 +1,12 @@
+{"question": "What is the surcharge for express delivery?", "path": "parcels/rates.py", "quote": "EXPRESS_FACTOR = Decimal(\"1.75\")"}
+{"question": "Why does a big but light parcel cost more?", "path": "parcels/rates.py", "quote": "billed by the space they take up"}
+{"question": "Which characters are left out of tracking codes?", "path": "parcels/tracking.py", "quote": "no I, O, 0 or 1"}
+{"question": "Can a delivered parcel still be cancelled?", "path": "parcels/tracking.py", "quote": "\"in_transit\": {\"delivered\", \"returned\"}"}
+{"question": "How often is a failed notification tried again?", "path": "parcels/notify.py", "quote": "MAX_ATTEMPTS = 4"}
+{"question": "How is a half-written file avoided when the program crashes?", "path": "parcels/storage.py", "quote": "os.replace(temporary, path)"}
+{"question": "What does a Dutch postcode look like?", "path": "parcels/address.py", "quote": "\"NL\": re.compile"}
+{"question": "How is the distance between two stops calculated?", "path": "web/map.ts", "quote": "haversine formula"}
+{"question": "How often does the page refresh the parcel state?", "path": "web/poll.ts", "quote": "REFRESH_MS = 15_000"}
+{"question": "When does the page stop polling?", "path": "web/poll.ts", "quote": "FINAL_STATES = new Set"}
+{"question": "After how many days is a parcel considered lost?", "path": "docs/claims.md", "quote": "has not changed for 14 days"}
+{"question": "Which port does the map run on?", "path": "README.md", "quote": "port 8300"}

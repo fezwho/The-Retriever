@@ -1,35 +1,107 @@
+# API: http://localhost:8000/docs
+# Ports bind to 127.0.0.1 because there is no authentication yet.
+
+x-backend: &backend
+  build: ./backend
+  image: theretriever-backend
+  env_file:
+    - path: ./backend/.env  # LLM keys; optional, search and indexing work without it
+      required: false
+  environment: &backend-env
+    QDRANT_URL: http://qdrant:6333
+    DATABASE_URL: postgresql+asyncpg://retriever:${POSTGRES_PASSWORD:-retriever_dev}@postgres:5432/retriever
+    MODEL_CACHE_DIR: /models
+    REPOS_DIR: /repos
+
 services:
   qdrant:
     image: qdrant/qdrant:v1.20.2
     volumes:
       - qdrant_data:/qdrant/storage
     ports:
-      - "6333:6333"
+      - "127.0.0.1:6333:6333"
     healthcheck:
       test: ["CMD-SHELL", "bash -c ':> /dev/tcp/127.0.0.1/6333' || exit 1"]
       interval: 5s
       timeout: 3s
       retries: 10
-  backend:
-    build: ./backend
+
+  postgres:
+    image: postgres:17-alpine
     environment:
-      QDRANT_URL: http://qdrant:6333
-      OLLAMA_BASE_URL: http://host.docker.internal:11434
-      CHAT_MODEL: ${CHAT_MODEL:-qwen3.5:4b}
-      TOP_K: ${TOP_K:-3}
-    extra_hosts:
-      - "host.docker.internal:host-gateway"
+      POSTGRES_USER: retriever
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-retriever_dev}
+      POSTGRES_DB: retriever
     volumes:
-      - uploads:/app/data/uploads
+      - pg_data:/var/lib/postgresql/data
+    ports:
+      - "127.0.0.1:5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U retriever"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  # Runs once and exits, so the API and the worker never race each other to migrate.
+  migrate:
+    <<: *backend
+    command: ["alembic", "upgrade", "head"]
+    restart: "no"
     depends_on:
+      postgres:
+        condition: service_healthy
+
+  backend:
+    <<: *backend
+    ports:
+      - "127.0.0.1:8000:8000"
+    volumes:
+      - models:/models
+      - repos:/repos:ro  # the file viewer reads the clones the worker made
+    depends_on: &backend-deps
+      migrate:
+        condition: service_completed_successfully
       qdrant:
         condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health/ready', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 15m  # the first start downloads the embedding model (about 600 MB)
+
+  worker:
+    <<: *backend
+    command: ["python", "-m", "app.worker"]
+    restart: on-failure  # the job of a killed worker is claimed again, and fails for good after 3 attempts
+    environment:
+      <<: *backend-env
+      WORKER_HEARTBEAT_FILE: /tmp/worker-alive
+    volumes:
+      - models:/models
+      - repos:/repos
+    depends_on:
+      <<: *backend-deps
+      backend:  # the API downloads the model into the shared volume first
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import os, sys, time; sys.exit(time.time() - os.path.getmtime('/tmp/worker-alive') > 60)"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+
   frontend:
     build: ./frontend
     ports:
-      - "8080:80"
+      - "127.0.0.1:8080:80"
     depends_on:
-      - backend
+      backend:
+        condition: service_healthy
+        restart: true  # nginx looks the backend's address up once, at start
+
 volumes:
   qdrant_data:
-  uploads:
+  pg_data:
+  models:
+  repos:

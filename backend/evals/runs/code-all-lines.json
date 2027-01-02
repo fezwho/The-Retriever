@@ -1,0 +1,1076 @@
+{
+ "label": "all-lines",
+ "repo": "https://github.com/encode/httpx",
+ "commit": "e347fb5e93b91f7cf63a575f595f33db8d90fe20",
+ "eval": "code-httpx.jsonl",
+ "n": 120,
+ "summary": {
+  "all/dense": {
+   "hit@1": 0.39166666666666666,
+   "hit@3": 0.6833333333333333,
+   "hit@5": 0.8083333333333333,
+   "hit@10": 0.8916666666666667,
+   "mrr@10": 0.5548214285714285
+  },
+  "all/bm25": {
+   "hit@1": 0.15,
+   "hit@3": 0.4666666666666667,
+   "hit@5": 0.65,
+   "hit@10": 0.8083333333333333,
+   "mrr@10": 0.3486871693121693
+  },
+  "all/hybrid": {
+   "hit@1": 0.325,
+   "hit@3": 0.6083333333333333,
+   "hit@5": 0.7833333333333333,
+   "hit@10": 0.925,
+   "mrr@10": 0.5109854497354498
+  },
+  "all/impact": {
+   "hit@1": 0.6166666666666667,
+   "hit@3": 0.875,
+   "hit@5": 0.95,
+   "hit@10": 0.9583333333333334,
+   "mrr@10": 0.7478571428571429
+  },
+  "all/popular": {
+   "hit@1": 0.31666666666666665,
+   "hit@3": 0.5666666666666667,
+   "hit@5": 0.675,
+   "hit@10": 0.85,
+   "mrr@10": 0.4827943121693122
+  },
+  "identifier/dense": {
+   "hit@1": 0.4666666666666667,
+   "hit@3": 0.7,
+   "hit@5": 0.8166666666666667,
+   "hit@10": 0.9166666666666666,
+   "mrr@10": 0.6107539682539682
+  },
+  "identifier/bm25": {
+   "hit@1": 0.18333333333333332,
+   "hit@3": 0.5666666666666667,
+   "hit@5": 0.7666666666666667,
+   "hit@10": 0.9,
+   "mrr@10": 0.4057142857142857
+  },
+  "identifier/hybrid": {
+   "hit@1": 0.38333333333333336,
+   "hit@3": 0.6666666666666666,
+   "hit@5": 0.8333333333333334,
+   "hit@10": 1.0,
+   "mrr@10": 0.5709391534391535
+  },
+  "identifier/impact": {
+   "hit@1": 0.6166666666666667,
+   "hit@3": 0.9333333333333333,
+   "hit@5": 1.0,
+   "hit@10": 1.0,
+   "mrr@10": 0.7761111111111112
+  },
+  "identifier/popular": {
+   "hit@1": 0.4,
+   "hit@3": 0.65,
+   "hit@5": 0.7,
+   "hit@10": 0.8833333333333333,
+   "mrr@10": 0.5540873015873016
+  },
+  "plain text/dense": {
+   "hit@1": 0.31666666666666665,
+   "hit@3": 0.6666666666666666,
+   "hit@5": 0.8,
+   "hit@10": 0.8666666666666667,
+   "mrr@10": 0.4988888888888889
+  },
+  "plain text/bm25": {
+   "hit@1": 0.11666666666666667,
+   "hit@3": 0.36666666666666664,
+   "hit@5": 0.5333333333333333,
+   "hit@10": 0.7166666666666667,
+   "mrr@10": 0.29166005291005287
+  },
+  "plain text/hybrid": {
+   "hit@1": 0.26666666666666666,
+   "hit@3": 0.55,
+   "hit@5": 0.7333333333333333,
+   "hit@10": 0.85,
+   "mrr@10": 0.45103174603174606
+  },
+  "plain text/impact": {
+   "hit@1": 0.6166666666666667,
+   "hit@3": 0.8166666666666667,
+   "hit@5": 0.9,
+   "hit@10": 0.9166666666666666,
+   "mrr@10": 0.7196031746031746
+  },
+  "plain text/popular": {
+   "hit@1": 0.23333333333333334,
+   "hit@3": 0.48333333333333334,
+   "hit@5": 0.65,
+   "hit@10": 0.8166666666666667,
+   "mrr@10": 0.4115013227513228
+  }
+ },
+ "ranks": [
+  {
+   "query": "Support header comparisons with dict or list.",
+   "dense": 2,
+   "bm25": 2,
+   "hybrid": 3,
+   "impact": 1,
+   "popular": 2
+  },
+  {
+   "query": "Add parameters to generics in `_client.py`",
+   "dense": 5,
+   "bm25": 5,
+   "hybrid": 6,
+   "impact": 4,
+   "popular": 1
+  },
+  {
+   "query": "Fix behaviour with multiple Set-Cookie headers",
+   "dense": 1,
+   "bm25": 10,
+   "hybrid": 1,
+   "impact": 1,
+   "popular": 2
+  },
+  {
+   "query": "Resolve queryparam quoting",
+   "dense": 4,
+   "bm25": 3,
+   "hybrid": 5,
+   "impact": 3,
+   "popular": 4
+  },
+  {
+   "query": "Allow URLs where username or password contains unescaped '@'.",
+   "dense": 4,
+   "bm25": 2,
+   "hybrid": 4,
+   "impact": 1,
+   "popular": 4
+  },
+  {
+   "query": "Ensure all WSGITransport environs have a SERVER_PROTOCOL",
+   "dense": 5,
+   "bm25": 3,
+   "hybrid": 5,
+   "impact": 2,
+   "popular": 10
+  },
+  {
+   "query": "Made cookies construct-able from a list of tuples",
+   "dense": 2,
+   "bm25": 1,
+   "hybrid": 2,
+   "impact": 1,
+   "popular": 2
+  },
+  {
+   "query": "test `parse_header_links` via public api",
+   "dense": 2,
+   "bm25": 1,
+   "hybrid": 2,
+   "impact": 1,
+   "popular": 2
+  },
+  {
+   "query": "Enable NO_PROXY environment variable support",
+   "dense": 4,
+   "bm25": 5,
+   "hybrid": 7,
+   "impact": 2,
+   "popular": 1
+  },
+  {
+   "query": "Don't pickle request/response extensions",
+   "dense": 3,
+   "bm25": 8,
+   "hybrid": 4,
+   "impact": 1,
+   "popular": 2
+  },
+  {
+   "query": "Clarified error when header value is None",
+   "dense": null,
+   "bm25": null,
+   "hybrid": null,
+   "impact": null,
+   "popular": 8
+  },
+  {
+   "query": "Use Mozilla documentation instead of `httpstatuses.com` for HTTP error reference",
+   "dense": 7,
+   "bm25": 4,
+   "hybrid": 7,
+   "impact": 3,
+   "popular": 2
+  },
+  {
+   "query": "Tighten public API on auth classes",
+   "dense": 2,
+   "bm25": 6,
+   "hybrid": 3,
+   "impact": 2,
+   "popular": 5
+  },
+  {
+   "query": "Client.trust_env becomes read-only",
+   "dense": 1,
+   "bm25": 3,
+   "hybrid": 1,
+   "impact": 1,
+   "popular": 1
+  },
+  {
+   "query": "Ensure that ASGI 'raw_path' does not include query component of URL.",
+   "dense": null,
+   "bm25": 6,
+   "hybrid": 7,
+   "impact": 4,
+   "popular": null
+  },
+  {
+   "query": "Drop private imports from test_urlparse.py",
+   "dense": 6,
+   "bm25": 6,
+   "hybrid": 9,
+   "impact": 3,
+   "popular": 4
+  },
+  {
+   "query": "[fix] Use proxy ssl context consistently",
+   "dense": 3,
+   "bm25": 6,
+   "hybrid": 4,
+   "impact": 2,
+   "popular": 6
+  },
+  {
+   "query": "Handle `data={\"key\": [None|int|float|bool]}` cases.",
+   "dense": 6,
+   "bm25": 3,
+   "hybrid": 5,
+   "impact": 3,
+   "popular": 2
+  },
+  {
+   "query": "doc: Update comments about file types in _types.py",
+   "dense": 1,
+   "bm25": 2,
+   "hybrid": 1,
+   "impact": 1,
+   "popular": 3
+  },
+  {
+   "query": "Review urlescape percent-safe set, and use + behavior for form spaces.",
+   "dense": 2,
+   "bm25": 1,
+   "hybrid": 1,
+   "impact": 1,
+   "popular": 4
+  },
+  {
+   "query": "Rename PoolLimits to Limits",
+   "dense": 2,
+   "bm25": 4,
+   "hybrid": 3,
+   "impact": 1,
+   "popular": 1
+  },
+  {
+   "query": "map_exceptions in request.aclose()",
+   "dense": 7,
+   "bm25": 2,
+   "hybrid": 2,
+   "impact": 2,
+   "popular": 1
+  },
+  {
+   "query": "Remove unused type: ignore",
+   "dense": 1,
+   "bm25": null,
+   "hybrid": 2,
+   "impact": 1,
+   "popular": 9
+  },
+  {
+   "query": "Refactor ASGITransport.request()",
+   "dense": 5,
+   "bm25": 1,
+   "hybrid": 1,
+   "impact": 1,
+   "popular": null
+  },
+  {
+   "query": "Use ruff instead of flake8, autoflake and isort",
+   "dense": null,
+   "bm25": 8,
+   "hybrid": null,
+   "impact": 2,
+   "popular": null
+  },
+  {
+   "query": "Tighten client closed-state behaviour",
+   "dense": 1,
+   "bm25": 1,
+   "hybrid": 1,
+   "impact": 1,
+   "popular": 1
+  },
+  {
+   "query": "Drop `.next()`/`.anext()` in favour of `response.next_request`",
+   "dense": 3,
+   "bm25": 3,
+   "hybrid": 3,
+   "impact": 1,
+   "popular": 1
+  },
+  {
+   "query": "Add `httpx.MockTransport()`",
+   "dense": null,
+   "bm25": 4,
+   "hybrid": 6,
+   "impact": 2,
+   "popular": 7
+  },
+  {
+   "query": "Fix pool option warnings for default connection pool",
+   "dense": 5,
+   "bm25": 2,
+   "hybrid": 5,
+   "impact": 3,
+   "popular": 8
+  },
+  {
+   "query": "Handle default ports in WSGITransport",
+   "dense": 2,
+   "bm25": 1,
+   "hybrid": 1,
+   "impact": 1,
+   "popular": 10
+  },
+  {
+   "query": "Improve error when redirecting with custom schemes",
+   "dense": 3,
+   "bm25": 7,
+   "hybrid": 4,
+   "impact": 2,
+   "popular": 1
+  },
+  {
+   "query": "Dont perform implicit close/warning on `__del__`",
+   "dense": 2,
+   "bm25": null,
+   "hybrid": 4,
+   "impact": 2,
+   "popular": 1
+  },
+  {
+   "query": "add socks5h proxy support",
+   "dense": 1,
+   "bm25": 2,
+   "hybrid": 1,
+   "impact": 1,
+   "popular": 6
+  },
+  {
+   "query": "set logging request lines to INFO level for async method also",
+   "dense": null,
+   "bm25": 7,
+   "hybrid": 10,
+   "impact": 3,
+   "popular": 1
+  },
+  {
+   "query": "Cleanup `Request` method parameter.",
+   "dense": 2,
+   "bm25": null,
+   "hybrid": 4,
+   "impact": 2,
+   "popular": 2
+  },
+  {
+   "query": "Fix Content-Length for unicode file contents with multipart",
+   "dense": 1,
+   "bm25": 3,
+   "hybrid": 2,
+   "impact": 1,
+   "popular": null
+  },
+  {
+   "query": "Add support for no-proxy configurations",
+   "dense": 3,
+   "bm25": 5,
+   "hybrid": 4,
+   "impact": 3,
+   "popular": 1
+  },
+  {
+   "query": "Fixed `iter_text` adding an empty string",
+   "dense": 2,
+   "bm25": 2,
+   "hybrid": 2,
+   "impact": 1,
+   "popular": 2
+  },
+  {
+   "query": "Remove and dissallow unused type ignores",
+   "dense": 1,
+   "bm25": null,
+   "hybrid": 2,
+   "impact": 1,
+   "popular": 9
+  },
+  {
+   "query": "Fix response.url annotation",
+   "dense": 1,
+   "bm25": 8,
+   "hybrid": 2,
+   "impact": 1,
+   "popular": 2
+  },
+  {
+   "query": "Add the 'proxy' parameter and deprecate 'proxies'.",
+   "dense": 3,
+   "bm25": 2,
+   "hybrid": 4,
+   "impact": 1,
+   "popular": 1
+  },
+  {
+   "query": "Drop 'Response(on_close=...)' from API",
+   "dense": 1,
+   "bm25": 8,
+   "hybrid": 1,
+   "impact": 1,
+   "popular": 1
+  },
+  {
+   "query": "Fix RFC 2069 mode digest authentication",
+   "dense": 1,
+   "bm25": 3,
+   "hybrid": 1,
+   "impact": 1,
+   "popular": 5
+  },
+  {
+   "query": "Allow handler to optionally be async when MockTransport is used with AsyncClient",
+   "dense": 1,
+   "bm25": 1,
+   "hybrid": 1,
+   "impact": 1,
+   "popular": null
+  },
+  {
+   "query": "Allow str content for multipart upload files",
+   "dense": 2,
+   "bm25": 3,
+   "hybrid": 3,
+   "impact": 1,
+   "popular": 3
+  },
+  {
+   "query": "Fix some cases of merging with base_url",
+   "dense": 1,
+   "bm25": 2,
+   "hybrid": 1,
+   "impact": 1,
+   "popular": 1
+  },
+  {
+   "query": "Setting `app=...` or `transport=...` should bypass environment proxies.",
+   "dense": 4,
+   "bm25": 6,
+   "hybrid": 6,
+   "impact": 2,
+   "popular": 1
+  },
+  {
+   "query": "Refactoring of models api",
+   "dense": 1,
+   "bm25": null,
+   "hybrid": 2,
+   "impact": 1,
+   "popular": 2
+  },
+  {
+   "query": "Add `socket_options` argument to `httpx.HTTPTransport` class",
+   "dense": 1,
+   "bm25": 2,
+   "hybrid": 1,
+   "impact": 1,
+   "popular": 6
+  },
+  {
+   "query": "Fix client.send() timeout new Request instance",
+   "dense": 1,
+   "bm25": 5,
+   "hybrid": 3,
+   "impact": 1,
+   "popular": 1
+  },
+  {
+   "query": "Add `HTTPTransport` and `AsyncHTTPTransport`",
+   "dense": 1,
+   "bm25": 2,
+   "hybrid": 1,
+   "impact": 1,
+   "popular": 1
+  },
+  {
+   "query": "Include 'request' on TooManyRedirect and RequestBodyUnavailable",
+   "dense": 3,
+   "bm25": 5,
+   "hybrid": 4,
+   "impact": 2,
+   "popular": 1
+  },
+  {
+   "query": "Add `response.next_request`",
+   "dense": 2,
+   "bm25": 3,
+   "hybrid": 3,
+   "impact": 1,
+   "popular": 1
+  },
+  {
+   "query": "When setting headers, fallback to `utf-8` if no encoding is specified yet.",
+   "dense": 1,
+   "bm25": 2,
+   "hybrid": 1,
+   "impact": 1,
+   "popular": 2
+  },
+  {
+   "query": "update docstring/docs for transport using request/response models",
+   "dense": null,
+   "bm25": null,
+   "hybrid": null,
+   "impact": null,
+   "popular": null
+  },
+  {
+   "query": "Adding NetworkError to __init__",
+   "dense": null,
+   "bm25": 4,
+   "hybrid": 4,
+   "impact": 3,
+   "popular": 7
+  },
+  {
+   "query": "Fix extenstions typo in AsyncHTTPTransport",
+   "dense": 1,
+   "bm25": 2,
+   "hybrid": 1,
+   "impact": 1,
+   "popular": 6
+  },
+  {
+   "query": "Issue warning on unclosed `AsyncClient`.",
+   "dense": 2,
+   "bm25": 3,
+   "hybrid": 4,
+   "impact": 1,
+   "popular": 1
+  },
+  {
+   "query": "Review URL percent escaping sets, from whatwg.",
+   "dense": 1,
+   "bm25": 2,
+   "hybrid": 1,
+   "impact": 1,
+   "popular": 4
+  },
+  {
+   "query": "Add \"Content-Length: 0\" on POST, PUT, PATCH if required.",
+   "dense": 1,
+   "bm25": 2,
+   "hybrid": 1,
+   "impact": 1,
+   "popular": 2
+  },
+  {
+   "query": "Remove .encode(\"ascii\") call from null byte",
+   "dense": 5,
+   "bm25": null,
+   "hybrid": 10,
+   "impact": 5,
+   "popular": 8
+  },
+  {
+   "query": "Force lowercase ASGI headers",
+   "dense": null,
+   "bm25": 8,
+   "hybrid": null,
+   "impact": 4,
+   "popular": null
+  },
+  {
+   "query": "Additional context in InvalidURL exceptions",
+   "dense": 6,
+   "bm25": 3,
+   "hybrid": 4,
+   "impact": 2,
+   "popular": 4
+  },
+  {
+   "query": "Perform port normalization for http, https, ws, wss, and ftp schemes",
+   "dense": null,
+   "bm25": null,
+   "hybrid": null,
+   "impact": null,
+   "popular": 2
+  },
+  {
+   "query": "Improve type hinting for `HTTPError.request`",
+   "dense": 1,
+   "bm25": 4,
+   "hybrid": 1,
+   "impact": 1,
+   "popular": 1
+  },
+  {
+   "query": "Drop Response.call_next leftover attribute",
+   "dense": 1,
+   "bm25": 7,
+   "hybrid": 1,
+   "impact": 1,
+   "popular": 2
+  },
+  {
+   "query": "Remove proxies from Request docstring",
+   "dense": null,
+   "bm25": null,
+   "hybrid": null,
+   "impact": null,
+   "popular": null
+  },
+  {
+   "query": "Ignore transfer-encoding if content-length presents",
+   "dense": 3,
+   "bm25": 2,
+   "hybrid": 2,
+   "impact": 1,
+   "popular": 2
+  },
+  {
+   "query": "add basic type annotation for RequestExtensions and RequestData",
+   "dense": 1,
+   "bm25": 1,
+   "hybrid": 1,
+   "impact": 1,
+   "popular": 1
+  },
+  {
+   "query": "Drop mode argument, 'httpx.Proxy(..., mode=...)'",
+   "dense": 1,
+   "bm25": 5,
+   "hybrid": 2,
+   "impact": 1,
+   "popular": 6
+  },
+  {
+   "query": "Add exceptions missing from top-level package",
+   "dense": 6,
+   "bm25": null,
+   "hybrid": null,
+   "impact": 3,
+   "popular": 7
+  },
+  {
+   "query": "Fix typo in RemoteProtocolError description",
+   "dense": 1,
+   "bm25": 1,
+   "hybrid": 1,
+   "impact": 1,
+   "popular": null
+  },
+  {
+   "query": "Suppress binary output on the command line (#2049)",
+   "dense": 3,
+   "bm25": 4,
+   "hybrid": 4,
+   "impact": 1,
+   "popular": null
+  },
+  {
+   "query": "Drop .read/.aread from SyncByteStream/AsyncByteStream",
+   "dense": 1,
+   "bm25": 2,
+   "hybrid": 1,
+   "impact": 1,
+   "popular": 3
+  },
+  {
+   "query": "Use '%20' for encoding spaces in query parameters.",
+   "dense": 2,
+   "bm25": 4,
+   "hybrid": 4,
+   "impact": 1,
+   "popular": 4
+  },
+  {
+   "query": "Single consistent name for status codes",
+   "dense": 1,
+   "bm25": null,
+   "hybrid": 2,
+   "impact": 1,
+   "popular": 2
+  },
+  {
+   "query": "Swap auth/redirects ordering",
+   "dense": 1,
+   "bm25": 6,
+   "hybrid": 1,
+   "impact": 1,
+   "popular": 1
+  },
+  {
+   "query": "fix type annotation for MockTransport",
+   "dense": 1,
+   "bm25": 2,
+   "hybrid": 1,
+   "impact": 1,
+   "popular": null
+  },
+  {
+   "query": "Improve InvalidURL error message.",
+   "dense": 3,
+   "bm25": 3,
+   "hybrid": 4,
+   "impact": 2,
+   "popular": 4
+  },
+  {
+   "query": "Remove unused type checker ignores",
+   "dense": 1,
+   "bm25": 9,
+   "hybrid": 1,
+   "impact": 1,
+   "popular": 2
+  },
+  {
+   "query": "Make `name` in httpx.__init__ private",
+   "dense": 1,
+   "bm25": null,
+   "hybrid": 2,
+   "impact": 1,
+   "popular": 7
+  },
+  {
+   "query": "Deprecate per-request cookies",
+   "dense": 2,
+   "bm25": 2,
+   "hybrid": 2,
+   "impact": 1,
+   "popular": 1
+  },
+  {
+   "query": "Add missing timeout=... to top-level httpx.stream() function.",
+   "dense": null,
+   "bm25": 8,
+   "hybrid": 10,
+   "impact": 5,
+   "popular": null
+  },
+  {
+   "query": "Add `request` getter/setter to `HTTPError`",
+   "dense": 1,
+   "bm25": 1,
+   "hybrid": 1,
+   "impact": 1,
+   "popular": null
+  },
+  {
+   "query": "Close WSGI iterable when WSGIByteStream is closed",
+   "dense": 1,
+   "bm25": 1,
+   "hybrid": 1,
+   "impact": 1,
+   "popular": 10
+  },
+  {
+   "query": "reuse the digest auth state to avoid unnecessary requests",
+   "dense": 1,
+   "bm25": 4,
+   "hybrid": 2,
+   "impact": 1,
+   "popular": 5
+  },
+  {
+   "query": "WSGI 'PATH_INFO' should be URL unquoted",
+   "dense": 7,
+   "bm25": 1,
+   "hybrid": 2,
+   "impact": 2,
+   "popular": 10
+  },
+  {
+   "query": "Concise URL instantiation.",
+   "dense": 8,
+   "bm25": null,
+   "hybrid": null,
+   "impact": 7,
+   "popular": 2
+  },
+  {
+   "query": "Drop private Origin model",
+   "dense": 1,
+   "bm25": 4,
+   "hybrid": 2,
+   "impact": 1,
+   "popular": 1
+  },
+  {
+   "query": "Differentiate between 'url.host' and 'url.raw_host'",
+   "dense": null,
+   "bm25": 8,
+   "hybrid": 10,
+   "impact": 5,
+   "popular": 2
+  },
+  {
+   "query": "Fixes #1033 - Ensure that text that spans 3 invocations before newline is handled - don't clobber the buffer between invocations that haven't seen any lines.",
+   "dense": 2,
+   "bm25": 1,
+   "hybrid": 1,
+   "impact": 1,
+   "popular": null
+  },
+  {
+   "query": "Add cookies to the retried request when performing digest authentication.",
+   "dense": 8,
+   "bm25": 1,
+   "hybrid": 1,
+   "impact": 1,
+   "popular": 5
+  },
+  {
+   "query": "Context managed transports",
+   "dense": 6,
+   "bm25": 5,
+   "hybrid": 7,
+   "impact": 4,
+   "popular": 1
+  },
+  {
+   "query": "Cleanup response.json() method",
+   "dense": 1,
+   "bm25": null,
+   "hybrid": 1,
+   "impact": 1,
+   "popular": 2
+  },
+  {
+   "query": "Map `httpcore` transport close exceptions to `httpx` exceptions.",
+   "dense": 1,
+   "bm25": 1,
+   "hybrid": 1,
+   "impact": 1,
+   "popular": 6
+  },
+  {
+   "query": "Add support for sync-specific or async-specific auth flows",
+   "dense": 3,
+   "bm25": 4,
+   "hybrid": 3,
+   "impact": 1,
+   "popular": 1
+  },
+  {
+   "query": "Move normalize header functions from _utils.py to _models.py",
+   "dense": 1,
+   "bm25": 2,
+   "hybrid": 1,
+   "impact": 1,
+   "popular": 2
+  },
+  {
+   "query": "Neater Host header logic on redirects",
+   "dense": 3,
+   "bm25": 1,
+   "hybrid": 1,
+   "impact": 1,
+   "popular": 1
+  },
+  {
+   "query": "Drop backend parameter on AsyncClient",
+   "dense": 5,
+   "bm25": 3,
+   "hybrid": 6,
+   "impact": 2,
+   "popular": 1
+  },
+  {
+   "query": "Support QueryParams(None)",
+   "dense": 3,
+   "bm25": 3,
+   "hybrid": 3,
+   "impact": 2,
+   "popular": 1
+  },
+  {
+   "query": "Use public API only from transports",
+   "dense": 4,
+   "bm25": null,
+   "hybrid": 6,
+   "impact": 4,
+   "popular": 10
+  },
+  {
+   "query": "Minor rfc3986 refactoring",
+   "dense": 3,
+   "bm25": null,
+   "hybrid": 5,
+   "impact": 3,
+   "popular": 2
+  },
+  {
+   "query": "Add progress to streaming download",
+   "dense": 3,
+   "bm25": 5,
+   "hybrid": 3,
+   "impact": 2,
+   "popular": 2
+  },
+  {
+   "query": "Fix cli docs --proxies #2124",
+   "dense": 5,
+   "bm25": null,
+   "hybrid": 7,
+   "impact": 1,
+   "popular": null
+  },
+  {
+   "query": "Properly encoded slashes when using `base_url`",
+   "dense": 2,
+   "bm25": 3,
+   "hybrid": 2,
+   "impact": 1,
+   "popular": 1
+  },
+  {
+   "query": "Clean up keyword argument name, using URL.join(url=...), not URL.join(relative_url=...).",
+   "dense": 4,
+   "bm25": 5,
+   "hybrid": 5,
+   "impact": 3,
+   "popular": 1
+  },
+  {
+   "query": "Tighten public client methods",
+   "dense": 1,
+   "bm25": 3,
+   "hybrid": 1,
+   "impact": 1,
+   "popular": 1
+  },
+  {
+   "query": "Add Auth.requires_response_body attribute",
+   "dense": 3,
+   "bm25": 1,
+   "hybrid": 2,
+   "impact": 1,
+   "popular": 1
+  },
+  {
+   "query": "Ensure JSON representation is compact. #3363",
+   "dense": 3,
+   "bm25": 4,
+   "hybrid": 3,
+   "impact": 1,
+   "popular": null
+  },
+  {
+   "query": "Pass http2 flag to proxy dispatch",
+   "dense": 4,
+   "bm25": 4,
+   "hybrid": 6,
+   "impact": 4,
+   "popular": 1
+  },
+  {
+   "query": "Add back in URL.raw with NamedTuple",
+   "dense": 1,
+   "bm25": 1,
+   "hybrid": 1,
+   "impact": 1,
+   "popular": 3
+  },
+  {
+   "query": "Add Client(allow_redirect=<...>)",
+   "dense": 1,
+   "bm25": 4,
+   "hybrid": 1,
+   "impact": 1,
+   "popular": 1
+  },
+  {
+   "query": "Tweak handling of None values in timeout type hints",
+   "dense": null,
+   "bm25": null,
+   "hybrid": null,
+   "impact": null,
+   "popular": 3
+  },
+  {
+   "query": "Use get_list consistently",
+   "dense": 2,
+   "bm25": 3,
+   "hybrid": 3,
+   "impact": 2,
+   "popular": 2
+  },
+  {
+   "query": "Add thread-safety note on the `Client` docstring",
+   "dense": 1,
+   "bm25": null,
+   "hybrid": 2,
+   "impact": 1,
+   "popular": 1
+  },
+  {
+   "query": "Include underlying httpcore exception tracebacks",
+   "dense": 1,
+   "bm25": null,
+   "hybrid": 1,
+   "impact": 1,
+   "popular": null
+  },
+  {
+   "query": "Handle multiple auth headers correctly",
+   "dense": 1,
+   "bm25": null,
+   "hybrid": 2,
+   "impact": 1,
+   "popular": 5
+  },
+  {
+   "query": "Typing: use wsgiref.types to validate types and fix issues uncovered",
+   "dense": 1,
+   "bm25": null,
+   "hybrid": 2,
+   "impact": 1,
+   "popular": 10
+  },
+  {
+   "query": "Fix console markup escaping issue",
+   "dense": 1,
+   "bm25": 2,
+   "hybrid": 1,
+   "impact": 1,
+   "popular": null
+  },
+  {
+   "query": "Close responses when on cancellations occur during reading.",
+   "dense": 4,
+   "bm25": 9,
+   "hybrid": 7,
+   "impact": 3,
+   "popular": 1
+  }
+ ]
+}
