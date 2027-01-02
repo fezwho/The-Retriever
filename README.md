@@ -6,7 +6,7 @@ Paste a public GitHub repository. The Retriever indexes it on your machine, then
 
 ![An answer about digest authentication, with its citation opened on the cited lines](docs/images/ask.png)
 
-> Work in progress on the `v2` branch. Indexing, search, Ask, the import graph and the impact view work today. Accounts, the MCP server for coding agents, tracing and CI are next, see the [roadmap](docs/ROADMAP.md). Version 1, a local PDF chat, is at tag `v1.0`.
+> Work in progress. Indexing, search, Ask, the import graph and the impact view work today. Accounts, the MCP server for coding agents, tracing and CI are next, see the [roadmap](docs/ROADMAP.md). Version 1, a local PDF chat, is at tag `v1.0`, with its measurements in [its own README](docs/README-v1.md).
 
 ## What it does
 
@@ -24,7 +24,7 @@ Paste a public GitHub repository. The Retriever indexes it on your machine, then
 You need Docker Desktop with about 6 GB of memory for containers. On Windows PowerShell:
 
 ```powershell
-git clone -b v2 https://github.com/fezwho/The-Retriever.git
+git clone https://github.com/fezwho/The-Retriever.git
 cd The-Retriever
 Copy-Item backend\.env.example backend\.env
 docker compose up -d
